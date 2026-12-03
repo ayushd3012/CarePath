@@ -277,6 +277,15 @@ textarea:focus, select:focus, input:focus { border-color: #6ea489; box-shadow: 0
 .nearby-results-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .nearby-results-heading h3 { margin: 0; font-size: 14px; }
 .nearby-results-heading > span { color: #718078; font-size: 10px; white-space: nowrap; }
+.nearby-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.nearby-filter { min-height: 30px; padding: 0 10px; border: 1px solid #dfe7e1; border-radius: 999px; color: #52645a; background: #fff; font-size: 9px; font-weight: 600; cursor: pointer; }
+.nearby-filter:hover, .nearby-filter.is-active { color: #fff; background: var(--green); border-color: var(--green); }
+.nearby-map-container { margin-bottom: 16px; overflow: hidden; border: 1px solid #e5ebe6; border-radius: 8px; background: #fff; }
+.nearby-map-container iframe { display: block; width: 100%; height: 250px; border: 0; }
+.nearby-map-container > p { margin: 0; padding: 7px 9px; color: #718078; font-size: 9px; }
+.map-placeholder { display: grid; align-content: center; justify-items: center; gap: 8px; background: #f0f3eb; }
+.map-placeholder > span { width: 43px; height: 43px; display: grid; place-items: center; border: 3px solid #fff; border-radius: 50% 50% 50% 4px; color: #fff; background: #387957; box-shadow: 0 3px 8px #2b503824; font-size: 22px; transform: rotate(-45deg); }
+.map-placeholder > p { margin: 0; color: #64746a; font-size: 11px; }
 .nearby-category + .nearby-category { margin-top: 15px; }
 .nearby-category > h4 { margin: 0 0 7px; color: #40574a; font-size: 11px; }
 .nearby-facility-list { display: grid; gap: 7px; }

@@ -50,6 +50,17 @@ function getAddress(tags) {
   ].filter(Boolean).join(", ");
 }
 
+function getWebsite(tags) {
+  const value = tags.website ?? tags["contact:website"];
+  if (!value) return "";
+  try {
+    const url = new URL(value.startsWith("www.") ? `https://${value}` : value);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 export function normalizeNearbyFacilities(elements, origin, radiusMeters = SEARCH_RADIUS_METERS) {
   const facilities = { hospitals: [], clinics: [], labs: [] };
   const seen = new Set();
@@ -71,6 +82,9 @@ export function normalizeNearbyFacilities(elements, origin, radiusMeters = SEARC
       id,
       name: tags.name ?? tags["name:en"] ?? tags.brand ?? tags.operator ?? "Unnamed facility",
       address: getAddress(tags),
+      phone: tags.phone ?? tags["contact:phone"] ?? "",
+      openingHours: tags.opening_hours ?? "",
+      website: getWebsite(tags),
       latitude: coordinates.latitude,
       longitude: coordinates.longitude,
       distanceMeters

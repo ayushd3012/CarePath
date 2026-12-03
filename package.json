@@ -7,7 +7,9 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
+    "test:unit": "node --test tests/nearby-care.test.js tests/triage.test.js",
     "test:nearby-care": "node --test tests/nearby-care.test.js",
+    "test:triage": "node --test tests/triage.test.js",
     "test:rules": "node --test tests/firestore.rules.test.js"
   },
   "dependencies": {

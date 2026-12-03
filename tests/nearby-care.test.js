@@ -46,3 +46,33 @@ test("uses way center coordinates, groups facilities, sorts by distance, and rem
   assert.deepEqual(facilities.clinics.map((facility) => facility.name), ["Nearby clinic", "Farther clinic"]);
   assert.equal(facilities.hospitals.length, 0);
 });
+
+test("includes available provider details and rejects unsafe website protocols", () => {
+  const facilities = normalizeNearbyFacilities([
+    {
+      type: "node",
+      id: 8,
+      lat: origin.latitude,
+      lon: origin.longitude,
+      tags: {
+        amenity: "clinic",
+        name: "Details clinic",
+        "contact:phone": "+91 555 0100",
+        opening_hours: "Mo-Fr 09:00-17:00",
+        website: "www.example.org"
+      }
+    },
+    {
+      type: "node",
+      id: 9,
+      lat: origin.latitude,
+      lon: origin.longitude,
+      tags: { healthcare: "diagnostic_lab", website: "javascript:alert(1)" }
+    }
+  ], origin);
+
+  assert.equal(facilities.clinics[0].phone, "+91 555 0100");
+  assert.equal(facilities.clinics[0].openingHours, "Mo-Fr 09:00-17:00");
+  assert.equal(facilities.clinics[0].website, "https://www.example.org/");
+  assert.equal(facilities.labs[0].website, "");
+});

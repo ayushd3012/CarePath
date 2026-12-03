@@ -49,14 +49,13 @@
             <form id="personal-form" autocomplete="off" hidden>
               <div class="intake-progress"><span class="progress-current">01</span><span>YOUR DETAILS</span><span class="progress-line"></span><span>02 SYMPTOMS</span></div>
               <h2 class="intake-title">A little about you</h2>
-              <p class="intake-description">All fields are required before you continue. Your details are linked to your check-in.</p>
+              <p class="intake-description">Name and exact age are required only when saving a check-in. They’re optional in unsaved demo mode. Phone is always optional; no address is collected.</p>
               <div class="prototype-notice" id="storage-notice"><strong>Prototype: nothing is saved.</strong> Firebase is not configured. Your details and symptoms stay in this page session and are not sent to a server. Don’t enter real patient information until secure storage is set up.</div>
               <label class="consent-check"><input id="privacy-acknowledgement" type="checkbox" required><span id="consent-copy">I understand this prototype does not save my information. If saving is added later, I’ll be asked separately before any record is kept for up to 30 days.</span></label>
               <fieldset class="personal-fields" id="intake-fields" disabled>
-                <div class="select-field personal-name"><label class="field-label" for="preferred-name">Your name</label><input id="preferred-name" name="preferredName" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name" required></div>
-                <div class="select-field"><label class="field-label" for="age">Exact age</label><input id="age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off" placeholder="Age in years" required></div>
-                <div class="select-field"><label class="field-label" for="phone-number">Phone number</label><input id="phone-number" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Enter your phone number" required></div>
-                <div class="select-field"><label class="field-label" for="address">Full address</label><textarea id="address" name="address" autocomplete="street-address" rows="3" maxlength="300" placeholder="Street address, city, and postal code" required></textarea></div>
+                <div class="select-field personal-name"><label class="field-label" for="preferred-name">Your name <span class="optional-label">Required to save</span></label><input id="preferred-name" name="preferredName" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name" required></div>
+                <div class="select-field"><label class="field-label" for="age">Exact age <span class="optional-label">Required to save</span></label><input id="age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off" placeholder="Age in years" required></div>
+                <div class="select-field"><label class="field-label" for="phone-number">Phone number <span class="optional-label">Optional</span></label><input id="phone-number" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Only if you want to provide it"></div>
               </fieldset>
               <button class="primary-button" id="continue-to-symptoms" type="submit" disabled>Continue to symptoms <span aria-hidden="true">→</span></button>
             </form>

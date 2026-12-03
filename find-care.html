@@ -32,11 +32,21 @@
           <p class="location-status" id="location-status" aria-live="polite" role="status">Enter an Indian postal code or area, or use your location.</p>
           <section class="nearby-results" id="nearby-results" aria-live="polite" hidden>
             <div class="nearby-results-heading"><h3 id="nearby-results-title">Nearby care</h3><span>Within 4 km</span></div>
+            <div class="nearby-filters" role="group" aria-label="Filter nearby care results">
+              <button type="button" class="nearby-filter is-active" data-category="all" aria-pressed="true">All</button>
+              <button type="button" class="nearby-filter" data-category="hospitals" aria-pressed="false">Hospitals</button>
+              <button type="button" class="nearby-filter" data-category="clinics" aria-pressed="false">Clinics</button>
+              <button type="button" class="nearby-filter" data-category="labs" aria-pressed="false">Diagnostic labs</button>
+            </div>
+            <div class="nearby-map-container" id="nearby-map-container" hidden>
+              <iframe id="nearby-map" title="OpenStreetMap showing the nearby care search area" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              <p>Map centered on the search point. The 4 km radius is applied to the list below.</p>
+            </div>
             <div id="nearby-results-list"></div>
           </section>
-          <p class="map-disclaimer">Searching sends your postal code or location coordinates to OpenStreetMap services; CarePath does not save them. Map listings may be incomplete—confirm details with providers. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
+          <p class="map-disclaimer">Searching sends your postal code or location coordinates to OpenStreetMap services, including its embedded map; CarePath does not save them. Map listings may be incomplete—confirm details with providers. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
         </div>
-        <div class="map-art" aria-hidden="true"><div class="map-grid"></div><div class="map-road road-one"></div><div class="map-road road-two"></div><div class="map-park"></div><div class="map-water"></div><div class="map-pin pin-one"><span>✚</span></div><div class="map-pin pin-two"><span>⌂</span></div><div class="map-pin pin-three"><span>⌕</span></div><div class="map-you"><span></span><b>Care nearby</b></div><div class="map-label label-one">Riverside Park</div><div class="map-label label-two">Oak Street</div><div class="map-label label-three">Community centre</div></div>
+        <div class="map-art map-placeholder" aria-hidden="true"><div class="map-grid"></div><span>⌖</span><p>Your search map appears here</p></div>
       </section>
       <section class="care-reminder"><span class="safety-icon" aria-hidden="true">!</span><p>If you think you may need urgent medical attention, contact local emergency services rather than waiting for map results.</p><a href="emergency.html">Emergency help <span aria-hidden="true">→</span></a></section>
     </main>

@@ -21,8 +21,6 @@ service cloud.firestore {
           'ownerUid',
           'preferredName',
           'age',
-          'phone',
-          'address',
           'symptoms',
           'duration',
           'severity',
@@ -34,7 +32,6 @@ service cloud.firestore {
           'preferredName',
           'age',
           'phone',
-          'address',
           'symptoms',
           'duration',
           'severity',
@@ -48,12 +45,8 @@ service cloud.firestore {
         && data.age is int
         && data.age >= 0
         && data.age <= 120
-        && data.phone is string
-        && data.phone.size() > 0
-        && data.phone.size() <= 30
-        && data.address is string
-        && data.address.size() > 0
-        && data.address.size() <= 300
+        && (!('phone' in data)
+          || (data.phone is string && data.phone.size() > 0 && data.phone.size() <= 30))
         && data.symptoms is string
         && data.symptoms.size() > 0
         && data.symptoms.size() <= 1000

@@ -2,14 +2,7 @@ import {
   normalizeNearbyFacilities,
   SEARCH_RADIUS_METERS
 } from "./nearby-care.js";
-
-const emergencyPatterns = [
-  /\b(chest pain|chest pressure|tightness in (my )?chest)\b/i,
-  /\b(can't breathe|cannot breathe|trouble breathing|difficulty breathing|shortness of breath|gasping)\b/i,
-  /\b(face droop|one[- ]sided weakness|slurred speech|sudden confusion)\b/i,
-  /\b(unconscious|not waking|seizure|heavy bleeding|severe allergic reaction|throat closing)\b/i,
-  /\b(thoughts? of (suicide|killing myself)|want to die|self[- ]harm)\b/i
-];
+import { getGuidance, TRIAGE_SAFETY_NOTE } from "./triage.js";
 
 const symptomForm = document.querySelector("#symptom-form");
 const personalForm = document.querySelector("#personal-form");
@@ -52,61 +45,6 @@ const firebaseConfigPresent = [
   import.meta.env.VITE_FIREBASE_PROJECT_ID,
   import.meta.env.VITE_FIREBASE_APP_ID
 ].every(Boolean);
-
-function getGuidance(symptoms, duration, severity) {
-  const isEmergency = emergencyPatterns.some((pattern) => pattern.test(symptoms));
-  const needsPromptCare = severity === "severe" || duration === "longer";
-
-  if (isEmergency) {
-    return {
-      level: "urgent",
-      title: "Please seek emergency help now",
-      summary: "The symptoms you mentioned can sometimes be signs of a serious emergency. Call your local emergency number or go to the nearest emergency department now. Do not drive yourself if you feel faint or unsafe.",
-      actions: [
-        "Ask someone nearby to stay with you and help contact emergency services.",
-        "Tell the dispatcher or clinician exactly what you’re experiencing and when it started."
-      ],
-      tests: ["Don’t delay emergency care to arrange a test. A clinician will decide what assessment is needed."]
-    };
-  }
-
-  if (needsPromptCare) {
-    return {
-      level: "soon",
-      title: "Arrange a medical assessment soon",
-      summary: "Because this feels severe or has lasted more than a week, contact a healthcare professional today or as soon as you can. If it worsens quickly or you feel unsafe, seek urgent care.",
-      actions: [
-        "Write down when it started, what makes it better or worse, and any medicines you take.",
-        "If possible, ask someone you trust to help you arrange care."
-      ],
-      tests: ["A clinician can decide whether an examination or tests are useful after hearing your symptoms. There isn’t enough information here to safely choose a test."]
-    };
-  }
-
-  const mentionsFeverOrCough = /\b(fever|temperature|cough|sore throat|flu|cold)\b/i.test(symptoms);
-  const mentionsStomach = /\b(nausea|vomit|vomiting|diarrh?ea|stomach|abdominal|belly)\b/i.test(symptoms);
-  const possibleTests = [];
-  if (mentionsFeverOrCough) {
-    possibleTests.push("If a clinician thinks it fits your symptoms and local guidance, they may discuss a respiratory infection test (such as COVID-19 or flu).");
-  }
-  if (mentionsStomach) {
-    possibleTests.push("Depending on the examination and how long this lasts, a clinician may consider checking hydration or deciding whether any further tests are needed.");
-  }
-  if (possibleTests.length === 0) {
-    possibleTests.push("A healthcare professional can decide whether any tests are needed. Symptoms alone usually aren’t enough to choose a reliable test.");
-  }
-
-  return {
-    level: "routine",
-    title: "Monitor how you’re feeling and consider a care professional",
-    summary: "From what you’ve shared, this guide can’t identify a cause. If symptoms persist, get worse, worry you, or affect your daily activities, contact a clinic or healthcare professional.",
-    actions: [
-      "Rest and drink fluids if you’re able; avoid starting new medicines or treatments without checking they’re appropriate for you.",
-      "Keep a note of your symptoms and any changes. Seek care sooner if you become significantly worse."
-    ],
-    tests: possibleTests
-  };
-}
 
 function makeList(items) {
   const list = document.createElement("ul");
@@ -151,7 +89,11 @@ function showGuidance(guidance, savedRecordId = null) {
 
   const disclaimer = document.createElement("p");
   disclaimer.className = "result-disclaimer";
-  disclaimer.textContent = "This is general information, not a diagnosis or medical advice. It is not a substitute for a qualified healthcare professional. If you have a concern or symptoms change, seek professional care.";
+  disclaimer.textContent = TRIAGE_SAFETY_NOTE;
+  const emergencyLink = document.createElement("a");
+  emergencyLink.href = "emergency.html";
+  emergencyLink.textContent = " Read emergency guidance.";
+  disclaimer.append(emergencyLink);
   const saveStatus = document.createElement("p");
   saveStatus.className = savedRecordId ? "saved-confirmation" : "prototype-confirmation";
   const unsavedMessage = firebaseReady && demoMode
@@ -193,27 +135,34 @@ function firebaseErrorMessage(error, action) {
   return `${action} failed. ${detail}`;
 }
 
+function setPersonalFieldsRequired(required) {
+  personalForm.elements.preferredName.required = required;
+  personalForm.elements.age.required = required;
+}
+
 function setStorageConsentCopy(isConnected) {
   if (!storageNotice || !consentCopy) return;
   const heading = document.createElement("strong");
   if (isConnected) {
+    setPersonalFieldsRequired(true);
     heading.textContent = "Your check-in will be saved to Firebase.";
     storageNotice.replaceChildren(
       heading,
-      document.createTextNode(" Your exact age, phone number, full address, and symptoms will be included. Only you and authorized care staff can access it. It is scheduled for deletion after 30 days; Firestore deletion may take up to 24 hours after expiry.")
+      document.createTextNode(" Your name, exact age, symptoms, and the optional phone number you provide will be included. No address is collected. Only you and authorized care staff can access it. It is scheduled for deletion after 30 days; Firestore deletion may take up to 24 hours after expiry.")
     );
     storageNotice.classList.add("secure-storage-notice");
-    consentCopy.textContent = "I consent to save my name, exact age, phone number, full address, and symptoms to this Firebase project for 30 days. I understand that only my verified account and authorized care staff can access the record, and I can delete it sooner.";
+    consentCopy.textContent = "I consent to save my name, exact age, symptoms, and any optional phone number I provide to this Firebase project for 30 days. I understand that only my verified account and authorized care staff can access the record, and I can delete it sooner.";
     const submitButton = symptomForm.querySelector('button[type="submit"]');
     submitButton.textContent = "Save & get guidance →";
   } else {
+    setPersonalFieldsRequired(false);
     heading.textContent = "Prototype: nothing is saved.";
     storageNotice.replaceChildren(
       heading,
-      document.createTextNode(" Firebase is not configured. Your details and symptoms stay in this page session and are not sent to a server. Don’t enter real patient information until secure storage is set up.")
+      document.createTextNode(" Your check-in stays in this page session and is not sent or saved. Name and exact age are optional in demo mode. Don’t enter real patient information.")
     );
     storageNotice.classList.remove("secure-storage-notice");
-    consentCopy.textContent = "I understand this prototype does not save my information. If saving is added later, I’ll be asked separately before any record is kept for up to 30 days.";
+    consentCopy.textContent = "I understand demo mode does not save or send my check-in. I can leave personal details blank.";
     const submitButton = symptomForm.querySelector('button[type="submit"]');
     submitButton.textContent = "Get guidance →";
   }
@@ -254,7 +203,6 @@ function makeSavedRecordCard(record, isCareStaff) {
   const details = [
     record.age !== undefined ? `Age: ${record.age}` : "",
     record.phone ? `Phone: ${record.phone}` : "",
-    record.address ? `Address: ${record.address}` : "",
     isCareStaff ? `Owner reference: ${record.ownerUid}` : ""
   ].filter(Boolean);
   meta.textContent = details.join(" · ");
@@ -503,8 +451,7 @@ if (symptomForm) {
         const details = {
           preferredName: personalForm.elements.preferredName.value,
           age: personalForm.elements.age.value,
-          phone: personalForm.elements.phone.value,
-          address: personalForm.elements.address.value
+          phone: personalForm.elements.phone.value
         };
         const recordId = await firebaseBackend.saveIntake(activeUser, details, symptoms, durationInput.value, severityInput.value);
         showGuidance(guidance, recordId);
@@ -555,7 +502,10 @@ const searchNearbyButton = document.querySelector("#search-nearby");
 const nearbyResults = document.querySelector("#nearby-results");
 const nearbyResultsTitle = document.querySelector("#nearby-results-title");
 const nearbyResultsList = document.querySelector("#nearby-results-list");
-if (locationInput && locationStatus && useLocationButton && locationSearchForm && nearbyResultsList) {
+const nearbyMapContainer = document.querySelector("#nearby-map-container");
+const nearbyMap = document.querySelector("#nearby-map");
+const nearbyFilterButtons = document.querySelectorAll(".nearby-filter");
+if (locationInput && locationStatus && useLocationButton && locationSearchForm && nearbyResultsList && nearbyMapContainer && nearbyMap) {
   const geocodeCache = new Map();
   const nearbyCache = new Map();
   let lastGeocodeRequest = 0;
@@ -568,7 +518,7 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
 
   async function fetchJson(url, options, serviceName) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
+    const timeout = setTimeout(() => controller.abort(), 18000);
     try {
       const response = await fetch(url, { ...options, signal: controller.signal });
       if (!response.ok) throw new Error(`${serviceName} returned HTTP ${response.status}.`);
@@ -621,7 +571,7 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
     if (nearbyCache.has(cacheKey)) return nearbyCache.get(cacheKey);
 
     const { latitude, longitude } = origin;
-    const query = `[out:json][timeout:25];(
+    const query = `[out:json][timeout:15];(
       nwr(around:${SEARCH_RADIUS_METERS},${latitude},${longitude})["amenity"~"^(hospital|clinic|doctors|laboratory)$"];
       nwr(around:${SEARCH_RADIUS_METERS},${latitude},${longitude})["healthcare"~"^(hospital|clinic|doctor|doctors|laboratory|diagnostic_lab|medical_lab|lab)$"];
       nwr(around:${SEARCH_RADIUS_METERS},${latitude},${longitude})["healthcare:speciality"~"laboratory|diagnostic|pathology|blood test",i];
@@ -655,6 +605,37 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
     return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
   }
 
+  function showNearbyMap(origin) {
+    const latitudeMargin = SEARCH_RADIUS_METERS / 100000;
+    const longitudeMargin = SEARCH_RADIUS_METERS / (85000 * Math.max(Math.cos(origin.latitude * Math.PI / 180), 0.1));
+    const bounds = [
+      origin.longitude - longitudeMargin,
+      origin.latitude - latitudeMargin,
+      origin.longitude + longitudeMargin,
+      origin.latitude + latitudeMargin
+    ].join(",");
+    const params = new URLSearchParams({ bbox: bounds, layer: "mapnik", marker: `${origin.latitude},${origin.longitude}` });
+    nearbyMap.src = `https://www.openstreetmap.org/export/embed.html?${params}`;
+    nearbyMapContainer.hidden = false;
+  }
+
+  function showOpenStreetMapFallback(message, query, origin = null) {
+    locationStatus.replaceChildren(document.createTextNode(`${message} `));
+    const fallbackLink = document.createElement("a");
+    fallbackLink.target = "_blank";
+    fallbackLink.rel = "noopener noreferrer";
+    fallbackLink.textContent = "Open this area on OpenStreetMap ↗";
+    if (origin) {
+      fallbackLink.href = `https://www.openstreetmap.org/?mlat=${origin.latitude}&mlon=${origin.longitude}#map=14/${origin.latitude}/${origin.longitude}`;
+      nearbyResults.hidden = false;
+      nearbyResultsTitle.textContent = `Care near ${query}`;
+      nearbyMapContainer.hidden = false;
+    } else {
+      fallbackLink.href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}`;
+    }
+    locationStatus.append(fallbackLink);
+  }
+
   function renderNearbyResults(facilities, label) {
     const categories = [
       ["hospitals", "Hospitals"],
@@ -668,6 +649,7 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
     for (const [key, title] of categories) {
       const section = document.createElement("section");
       section.className = "nearby-category";
+      section.dataset.category = key;
       const heading = document.createElement("h4");
       heading.textContent = `${title} (${facilities[key].length})`;
       section.append(heading);
@@ -688,6 +670,24 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
           name.textContent = facility.name;
           const address = document.createElement("p");
           address.textContent = facility.address || "Address not listed";
+          if (facility.phone) {
+            const phone = document.createElement("p");
+            phone.textContent = `Phone: ${facility.phone}`;
+            details.append(phone);
+          }
+          if (facility.openingHours) {
+            const hours = document.createElement("p");
+            hours.textContent = `Hours: ${facility.openingHours}`;
+            details.append(hours);
+          }
+          if (facility.website) {
+            const website = document.createElement("a");
+            website.href = facility.website;
+            website.target = "_blank";
+            website.rel = "noopener noreferrer";
+            website.textContent = "Website ↗";
+            details.append(website);
+          }
           const distance = document.createElement("span");
           distance.className = "nearby-distance";
           distance.textContent = formatDistance(facility.distanceMeters);
@@ -704,9 +704,26 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
     return total;
   }
 
+  function setNearbyCategoryFilter(category) {
+    for (const button of nearbyFilterButtons) {
+      const selected = button.dataset.category === category;
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    }
+    for (const section of nearbyResultsList.querySelectorAll(".nearby-category")) {
+      section.hidden = category !== "all" && section.dataset.category !== category;
+    }
+  }
+
+  for (const button of nearbyFilterButtons) {
+    button.addEventListener("click", () => setNearbyCategoryFilter(button.dataset.category));
+  }
+
   async function searchNearby(origin, label) {
     nearbyResults.hidden = true;
     nearbyResultsList.replaceChildren();
+    setNearbyCategoryFilter("all");
+    showNearbyMap(origin);
     locationStatus.textContent = `Searching for mapped care within 4 km of ${label}…`;
     searchNearbyButton.disabled = true;
     useLocationButton.disabled = true;
@@ -718,7 +735,7 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
         ? `Found ${total} mapped place${total === 1 ? "" : "s"} within 4 km. Check details with providers; map coverage may be incomplete.`
         : "No mapped care places were found within 4 km. Map coverage may be incomplete.";
     } catch (error) {
-      locationStatus.textContent = `Nearby search failed. ${error.message}`;
+      showOpenStreetMapFallback(`Nearby search failed. ${error.message}`, label, origin);
     } finally {
       searchNearbyButton.disabled = false;
       useLocationButton.disabled = false;
@@ -744,7 +761,7 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
       const origin = await geocodeLocation(query);
       await searchNearby(origin, query);
     } catch (error) {
-      locationStatus.textContent = `Location search failed. ${error.message}`;
+      showOpenStreetMapFallback(`Location search failed. ${error.message}`, query);
       searchNearbyButton.disabled = false;
       useLocationButton.disabled = false;
     }

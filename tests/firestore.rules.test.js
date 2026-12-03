@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, beforeEach, test } from "node:test";
 import {
@@ -49,7 +50,6 @@ function validIntake(ownerUid, overrides = {}) {
     preferredName: "Test User",
     age: 35,
     phone: "+1 555 0100",
-    address: "100 Example Street, Sample City, 12345",
     symptoms: "A test symptom",
     duration: "today",
     severity: "mild",
@@ -108,20 +108,23 @@ test("verified staff with the trusted careStaff claim can read patient records",
   assert.equal(results.size, 1);
 });
 
-test("rules require complete, valid personal details and reject identity fields, updates, and extended expiry", async () => {
+test("rules require name and age, allow an optional phone, and reject addresses, invalid fields, updates, and extended expiry", async () => {
   const db = testEnvironment.authenticatedContext("owner-1", { email_verified: true }).firestore();
   const recordRef = doc(db, "intakes", "bad-record");
 
   await assertFails(setDoc(recordRef, validIntake("owner-1", { idProof: "document-image" })));
-  for (const field of ["preferredName", "age", "phone", "address"]) {
+  for (const field of ["preferredName", "age"]) {
     const intakeMissingField = validIntake("owner-1");
     delete intakeMissingField[field];
     await assertFails(setDoc(doc(db, "intakes", `missing-${field}`), intakeMissingField));
   }
+  const intakeWithoutPhone = validIntake("owner-1");
+  delete intakeWithoutPhone.phone;
+  await assertSucceeds(setDoc(doc(db, "intakes", "phone-optional"), intakeWithoutPhone));
   await assertFails(setDoc(doc(db, "intakes", "age-fractional"), validIntake("owner-1", { age: 35.5 })));
   await assertFails(setDoc(doc(db, "intakes", "age-out-of-range"), validIntake("owner-1", { age: 121 })));
   await assertFails(setDoc(doc(db, "intakes", "phone-empty"), validIntake("owner-1", { phone: "" })));
-  await assertFails(setDoc(doc(db, "intakes", "address-empty"), validIntake("owner-1", { address: "" })));
+  await assertFails(setDoc(doc(db, "intakes", "address-not-accepted"), validIntake("owner-1", { address: "100 Example Street" })));
   await assertFails(setDoc(doc(db, "intakes", "expired-too-late"), validIntake("owner-1", {
     expiresAt: Timestamp.fromDate(new Date(Date.now() + 32 * 24 * 60 * 60 * 1000))
   })));

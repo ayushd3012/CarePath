@@ -82,24 +82,22 @@ export async function saveIntake(user, details, symptoms, duration, severity) {
   const preferredName = details.preferredName?.trim();
   const age = Number(details.age);
   const phone = details.phone?.trim();
-  const address = details.address?.trim();
   const symptomDescription = symptoms.trim();
-  if (!preferredName || !Number.isInteger(age) || age < 0 || age > 120 || !phone || !address || !symptomDescription) {
-    throw new Error("Enter your name, a whole-number age from 0 to 120, phone number, full address, and symptoms.");
+  if (!preferredName || !Number.isInteger(age) || age < 0 || age > 120 || !symptomDescription) {
+    throw new Error("Enter your name, a whole-number age from 0 to 120, and symptoms.");
   }
 
   const record = {
     ownerUid: user.uid,
     preferredName,
     age,
-    phone,
-    address,
     symptoms: symptomDescription,
     duration,
     severity,
     createdAt: serverTimestamp(),
     expiresAt: Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000 + 2 * 60 * 1000))
   };
+  if (phone) record.phone = phone;
 
   const savedDocument = await addDoc(intakes(), record);
   return savedDocument.id;

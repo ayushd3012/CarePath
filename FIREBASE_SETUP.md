@@ -4,9 +4,9 @@ CarePath uses Firebase Authentication and Cloud Firestore. This repository conta
 
 ## Data handled
 
-The app stores a generated Firestore record ID, the owner's Firebase Auth UID, name, exact age (whole number, 0–120), phone number, full address, symptoms, duration, severity, and creation/expiry timestamps. Name, age, phone number, and full address are all required before a check-in can be submitted.
+The app stores a generated Firestore record ID, the owner's Firebase Auth UID, name, exact age (whole number, 0–120), an optional phone number, symptoms, duration, severity, and creation/expiry timestamps for saved check-ins. Name and age are required for saved records; all personal details are optional in unsaved demo mode. The form does not collect a street address, and Firestore rules reject address fields.
 
-The app does not collect identity-document images or numbers. The account email is managed by Firebase Authentication and is not copied into the intake document. Passwords are never stored by CarePath. Because the full address, age, and symptoms are personal and health-related data, do not collect real patient records until the project, access controls, retention policy, and required privacy/legal review are complete.
+The app does not collect identity-document images or numbers. The account email is managed by Firebase Authentication and is not copied into the intake document. Passwords are never stored by CarePath. Age and symptoms remain sensitive personal and health-related data, so do not collect real patient records until the project, access controls, retention policy, and required privacy/legal review are complete. Existing records from an earlier version that contain addresses remain in Firestore until deleted manually or removed by the configured TTL policy; delete them sooner if required.
 
 ## Create and configure a Firebase project
 
@@ -23,7 +23,14 @@ The app does not collect identity-document images or numbers. The account email 
 
    Vite reads `.env.local`; the checked-in `.env.example` contains blank values. Firebase Auth uses session-only browser persistence, so users must sign in again in a later browser session.
 
-6. Test the Firestore rules in the local emulator:
+6. Install Java 21 or later and make it available in your shell. For the user-local Temurin runtime installed during this setup, export:
+
+   ```sh
+   export JAVA_HOME="$HOME/.local/share/carepath/temurin-21/Contents/Home"
+   export PATH="$JAVA_HOME/bin:$PATH"
+   ```
+
+   Then test the Firestore rules in the local emulator:
 
    ```sh
    npx firebase-tools emulators:exec --only firestore --project demo-carepath "npm run test:rules"
