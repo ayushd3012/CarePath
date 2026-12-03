@@ -23,7 +23,7 @@
       <section class="page-intro"><div class="eyebrow">YOUR HEALTH, YOUR PACE</div><h1>Let’s start with you.</h1><p>Share your details first, then describe what you’re feeling to get general guidance about possible next steps. This tool cannot tell you what condition you have.</p></section>
       <section class="safety-strip"><span class="safety-icon" aria-hidden="true">!</span><p><strong>Having a medical emergency?</strong> Severe trouble breathing, chest pain, signs of stroke, or immediate danger need urgent help. <a href="emergency.html">Read emergency guidance <span aria-hidden="true">→</span></a></p></section>
       <section class="firebase-panel" id="firebase-panel" aria-live="polite">
-        <div class="firebase-message" id="firebase-message"><strong>Checking Firebase setup…</strong></div>
+        <div class="firebase-message" id="firebase-message"><strong>Checking storage setup…</strong></div>
         <form id="account-form" autocomplete="on" hidden>
           <div class="account-heading"><div><div class="eyebrow">SECURE YOUR CHECK-INS</div><h2>Sign in to save records</h2><p>Use a verified email account to save and revisit your check-ins. Your password is handled by Firebase Authentication, not stored in CarePath records.</p></div></div>
           <div class="account-fields">
@@ -41,6 +41,7 @@
           </div>
         </div>
         <button class="secondary-button" id="demo-mode" type="button" hidden>Continue in unsaved demo mode</button>
+        <a class="secondary-button" id="local-records-link" href="records.html" hidden>Open local records viewer</a>
         <p class="firebase-error" id="firebase-error" role="alert" hidden></p>
       </section>
       <section class="checker-section">
@@ -50,8 +51,8 @@
               <div class="intake-progress"><span class="progress-current">01</span><span>YOUR DETAILS</span><span class="progress-line"></span><span>02 SYMPTOMS</span></div>
               <h2 class="intake-title">A little about you</h2>
               <p class="intake-description">Name and exact age are required only when saving a check-in. They’re optional in unsaved demo mode. Phone is always optional; no address is collected.</p>
-              <div class="prototype-notice" id="storage-notice"><strong>Prototype: nothing is saved.</strong> Firebase is not configured. Your details and symptoms stay in this page session and are not sent to a server. Don’t enter real patient information until secure storage is set up.</div>
-              <label class="consent-check"><input id="privacy-acknowledgement" type="checkbox" required><span id="consent-copy">I understand this prototype does not save my information. If saving is added later, I’ll be asked separately before any record is kept for up to 30 days.</span></label>
+              <div class="prototype-notice" id="storage-notice"><strong>Checking local storage.</strong> Check-ins are saved only after you consent. If local storage is unavailable, you can continue without saving.</div>
+              <label class="consent-check"><input id="privacy-acknowledgement" type="checkbox" required><span id="consent-copy">Review the storage notice and choose whether to save this check-in before continuing.</span></label>
               <fieldset class="personal-fields" id="intake-fields" disabled>
                 <div class="select-field personal-name"><label class="field-label" for="preferred-name">Your name <span class="optional-label">Required to save</span></label><input id="preferred-name" name="preferredName" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name" required></div>
                 <div class="select-field"><label class="field-label" for="age">Exact age <span class="optional-label">Required to save</span></label><input id="age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off" placeholder="Age in years" required></div>

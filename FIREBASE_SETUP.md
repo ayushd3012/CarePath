@@ -1,10 +1,10 @@
 # Firebase setup
 
-CarePath uses Firebase Authentication and Cloud Firestore. This repository contains the client integration and restrictive Firestore rules, but it does not contain a Firebase project configuration or credentials. Records will not save until a project is created, configured, and the rules and TTL policy are deployed.
+CarePath can use Firebase Authentication and Cloud Firestore when configured. This repository contains the client integration and restrictive Firestore rules, but it does not contain a Firebase project configuration or credentials. When Firebase is not configured, local Vite development uses SQLite on this computer instead; see [LOCAL_STORAGE.md](./LOCAL_STORAGE.md). Local SQLite data is not synced or available to deployed/static sites.
 
 ## Data handled
 
-The app stores a generated Firestore record ID, the owner's Firebase Auth UID, name, exact age (whole number, 0–120), an optional phone number, symptoms, duration, severity, and creation/expiry timestamps for saved check-ins. Name and age are required for saved records; all personal details are optional in unsaved demo mode. The form does not collect a street address, and Firestore rules reject address fields.
+Firebase records contain a generated Firestore record ID, the owner's Firebase Auth UID, name, exact age (whole number, 0–120), an optional phone number, symptoms, duration, severity, and creation/expiry timestamps. Name and age are required for saved records; all personal details are optional in unsaved demo mode. The form does not collect a street address, and Firestore rules reject address fields.
 
 The app does not collect identity-document images or numbers. The account email is managed by Firebase Authentication and is not copied into the intake document. Passwords are never stored by CarePath. Age and symptoms remain sensitive personal and health-related data, so do not collect real patient records until the project, access controls, retention policy, and required privacy/legal review are complete. Existing records from an earlier version that contain addresses remain in Firestore until deleted manually or removed by the configured TTL policy; delete them sooner if required.
 

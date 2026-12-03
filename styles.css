@@ -221,6 +221,10 @@ h1, h2 { font-family: "Manrope", sans-serif; letter-spacing: -1.7px; }
 .saved-record-card h3 { margin: 0 0 6px; font: 700 12px "Manrope", sans-serif; }
 .saved-record-card p { margin: 5px 0; color: #66776e; font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
 .saved-record-card .saved-record-summary { color: #89958e; }
+.tool-page > .prototype-notice { max-width: 1076px; margin: 10px auto 0; }
+.local-records-page { margin-top: 18px; }
+.local-records-page .account-form { display: grid; grid-template-columns: minmax(220px, 360px) auto; align-items: end; gap: 14px; }
+.local-records-page .account-form .primary-button { justify-self: start; }
 .field-label { display: block; margin-bottom: 6px; color: #32473e; font-size: 12px; font-weight: 700; }
 .field-hint { display: block; margin-bottom: 11px; color: #829089; font-size: 10px; }
 textarea, select, .location-control input { width: 100%; border: 1px solid #dfe7e1; border-radius: 7px; color: var(--ink); background: #fff; outline: none; }
@@ -343,7 +347,7 @@ footer { min-height: 74px; display: flex; align-items: center; justify-content: 
   .benefits-heading { margin-bottom: 20px; }.benefits-heading h2 { font-size: 24px; }.benefit-list { gap: 17px; }
   .home-actions { display: block; margin: 0 16px 22px; padding: 17px; }.home-action-links { flex-wrap: wrap; gap: 12px 16px; margin-top: 15px; }
   .page-intro { padding: 42px 19px 19px; }.page-intro h1 { font-size: 34px; }.page-intro > p { font-size: 12px; }
-  .firebase-panel, .saved-records { margin: 10px 16px 0; padding: 16px; }.account-fields { grid-template-columns: 1fr; gap: 12px; }.account-session { align-items: flex-start; flex-direction: column; }.account-session-actions { gap: 7px; }
+  .firebase-panel, .saved-records { margin: 10px 16px 0; padding: 16px; }.account-fields, .local-records-page .account-form { grid-template-columns: 1fr; gap: 12px; }.account-session { align-items: flex-start; flex-direction: column; }.account-session-actions { gap: 7px; }
   .how-page-section { padding: 12px 16px 29px; }.how-page-section .how-steps { grid-template-columns: 1fr; gap: 10px; }
   .how-note { margin: 0 16px 22px; padding: 16px; }.how-note p { font-size: 10px; }
   .tool-page { padding-bottom: 28px; }.tool-page .safety-strip { margin: 8px 16px 0; }.tool-page .checker-section { padding: 20px 0 28px; }
