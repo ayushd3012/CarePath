@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8f6">
+    <meta name="description" content="Find mapped hospitals, clinics, and diagnostic labs within 4 km in India.">
+    <title>Find care near you — CarePath</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="CarePath home"><span class="brand-mark" aria-hidden="true">+</span><span>carepath</span></a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="symptom-guide.html">Symptom guide</a><a aria-current="page" href="find-care.html">Find care</a><a class="nav-help" href="emergency.html">Emergency help</a>
+      </nav>
+    </header>
+    <main>
+      <section class="page-intro"><div class="eyebrow">CARE THAT’S CLOSER</div><h1>Find care near you.</h1><p>Find mapped hospitals, clinics, and diagnostic labs within 4 km of a postal code or your current location in India.</p></section>
+      <section class="find-section find-page-section">
+        <div class="find-copy">
+          <h2>Care within 4 km</h2>
+          <p>Enter an Indian postal code, city, or area—not a street address—or choose your current location. For a postal code, the 4 km radius is measured from its approximate map point, not your exact address.</p>
+          <form id="location-search-form">
+            <div class="location-control"><label class="visually-hidden" for="location">Indian postal code, city, or area</label><input id="location" name="location" type="text" autocomplete="postal-code" placeholder="e.g. 110001 or New Delhi" required><button type="button" class="location-button" id="use-location" aria-label="Use my current location" title="Use my current location">⌖</button></div>
+            <button type="submit" class="primary-button location-search-button" id="search-nearby">Search within 4 km <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="location-status" id="location-status" aria-live="polite" role="status">Enter an Indian postal code or area, or use your location.</p>
+          <section class="nearby-results" id="nearby-results" aria-live="polite" hidden>
+            <div class="nearby-results-heading"><h3 id="nearby-results-title">Nearby care</h3><span>Within 4 km</span></div>
+            <div id="nearby-results-list"></div>
+          </section>
+          <p class="map-disclaimer">Searching sends your postal code or location coordinates to OpenStreetMap services; CarePath does not save them. Map listings may be incomplete—confirm details with providers. Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
+        </div>
+        <div class="map-art" aria-hidden="true"><div class="map-grid"></div><div class="map-road road-one"></div><div class="map-road road-two"></div><div class="map-park"></div><div class="map-water"></div><div class="map-pin pin-one"><span>✚</span></div><div class="map-pin pin-two"><span>⌂</span></div><div class="map-pin pin-three"><span>⌕</span></div><div class="map-you"><span></span><b>Care nearby</b></div><div class="map-label label-one">Riverside Park</div><div class="map-label label-two">Oak Street</div><div class="map-label label-three">Community centre</div></div>
+      </section>
+      <section class="care-reminder"><span class="safety-icon" aria-hidden="true">!</span><p>If you think you may need urgent medical attention, contact local emergency services rather than waiting for map results.</p><a href="emergency.html">Emergency help <span aria-hidden="true">→</span></a></section>
+    </main>
+    <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark">+</span><span>carepath</span></a><span>General guidance only · Not a diagnosis or substitute for professional care</span><a href="emergency.html">Emergency help</a></footer>
+  </body>
+</html>
