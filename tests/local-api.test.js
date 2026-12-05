@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { createLocalApiHandler } from "../local-api.js";
 import { createLocalStore } from "../local-store.js";
 
+const adminUsername = "local-test-admin";
 const adminPassword = "local-test-password";
 
 function validIntake(overrides = {}) {
@@ -22,7 +23,7 @@ function validIntake(overrides = {}) {
 
 async function startApi(t) {
   const store = createLocalStore(":memory:");
-  const api = createLocalApiHandler({ store, adminPassword });
+  const api = createLocalApiHandler({ store, adminUsername, adminPassword });
   const server = createServer((request, response) => api(request, response, () => {
     response.writeHead(404).end();
   }));
@@ -40,18 +41,22 @@ test("accepts consented local intake writes and protects record reads with the a
   const saveResponse = await fetch(`${baseUrl}/api/local/intakes`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(validIntake())
+    body: JSON.stringify(validIntake({ gender: "Non-binary" }))
   });
   assert.equal(saveResponse.status, 201);
   const saved = await saveResponse.json();
 
   const lockedResponse = await fetch(`${baseUrl}/api/local/intakes`);
   assert.equal(lockedResponse.status, 401);
+  const lockedDeleteResponse = await fetch(`${baseUrl}/api/local/intakes/${saved.id}`, {
+    method: "DELETE"
+  });
+  assert.equal(lockedDeleteResponse.status, 401);
 
   const loginResponse = await fetch(`${baseUrl}/api/local/session`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password: adminPassword })
+    body: JSON.stringify({ username: adminUsername, password: adminPassword })
   });
   assert.equal(loginResponse.status, 200);
   assert.match(loginResponse.headers.get("set-cookie"), /HttpOnly; SameSite=Strict/);
@@ -62,6 +67,7 @@ test("accepts consented local intake writes and protects record reads with the a
   const records = await recordsResponse.json();
   assert.equal(records.records.length, 1);
   assert.equal(records.records[0].id, saved.id);
+  assert.equal(records.records[0].gender, "Non-binary");
 
   const deleteResponse = await fetch(`${baseUrl}/api/local/intakes/${saved.id}`, {
     method: "DELETE",
@@ -100,20 +106,30 @@ test("rejects missing consent and cross-origin writes", async (t) => {
   assert.equal(crossOrigin.status, 403);
 });
 
-test("temporarily blocks repeated incorrect admin passwords", async (t) => {
+test("requires the configured admin username and temporarily blocks failed logins", async (t) => {
   const baseUrl = await startApi(t);
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const response = await fetch(`${baseUrl}/api/local/session`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: "incorrect" })
+      body: JSON.stringify({ username: adminUsername, password: "incorrect" })
     });
     assert.equal(response.status, 401);
   }
   const blockedResponse = await fetch(`${baseUrl}/api/local/session`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password: adminPassword })
+    body: JSON.stringify({ username: adminUsername, password: adminPassword })
   });
   assert.equal(blockedResponse.status, 429);
+});
+
+test("rejects a correct password paired with the wrong admin username", async (t) => {
+  const baseUrl = await startApi(t);
+  const response = await fetch(`${baseUrl}/api/local/session`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "not-admin", password: adminPassword })
+  });
+  assert.equal(response.status, 401);
 });

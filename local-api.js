@@ -58,14 +58,25 @@ function suppliedSession(request) {
   }
 }
 
-function passwordsMatch(supplied, expected) {
-  if (typeof supplied !== "string" || !expected) return false;
-  const suppliedBytes = Buffer.from(supplied);
-  const expectedBytes = Buffer.from(expected);
-  return suppliedBytes.length === expectedBytes.length && timingSafeEqual(suppliedBytes, expectedBytes);
+function credentialsMatch(suppliedUsername, suppliedPassword, adminUsername, adminPassword) {
+  if (
+    typeof suppliedUsername !== "string" ||
+    typeof suppliedPassword !== "string" ||
+    !adminUsername ||
+    !adminPassword
+  ) return false;
+  const suppliedUsernameBytes = Buffer.from(suppliedUsername);
+  const adminUsernameBytes = Buffer.from(adminUsername);
+  const suppliedPasswordBytes = Buffer.from(suppliedPassword);
+  const adminPasswordBytes = Buffer.from(adminPassword);
+  const usernameMatches = suppliedUsernameBytes.length === adminUsernameBytes.length &&
+    timingSafeEqual(suppliedUsernameBytes, adminUsernameBytes);
+  const passwordMatches = suppliedPasswordBytes.length === adminPasswordBytes.length &&
+    timingSafeEqual(suppliedPasswordBytes, adminPasswordBytes);
+  return usernameMatches && passwordMatches;
 }
 
-export function createLocalApiHandler({ store, adminPassword }) {
+export function createLocalApiHandler({ store, adminUsername, adminPassword }) {
   const sessions = new Map();
   let failedLogins = 0;
   let loginBlockedUntil = 0;
@@ -91,17 +102,17 @@ export function createLocalApiHandler({ store, adminPassword }) {
 
       if (request.method === "POST" && url.pathname === "/api/local/session") {
         if (Date.now() < loginBlockedUntil) {
-          sendJson(response, 429, { error: "Too many password attempts. Wait one minute and try again." });
+          sendJson(response, 429, { error: "Too many sign-in attempts. Wait one minute and try again." });
           return;
         }
         const body = await readJson(request);
-        if (!passwordsMatch(body?.password, adminPassword)) {
+        if (!credentialsMatch(body?.username, body?.password, adminUsername, adminPassword)) {
           failedLogins += 1;
           if (failedLogins >= 5) {
             failedLogins = 0;
             loginBlockedUntil = Date.now() + 60 * 1000;
           }
-          sendJson(response, 401, { error: "The local access password is incorrect." });
+          sendJson(response, 401, { error: "The username or password is incorrect." });
           return;
         }
         failedLogins = 0;

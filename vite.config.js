@@ -8,9 +8,12 @@ import { defineConfig, loadEnv } from "vite";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 
-function getLocalAdminPassword(mode) {
+function getLocalAdminCredentials(mode) {
   const env = loadEnv(mode, root, "");
-  if (env.CAREPATH_ADMIN_PASSWORD) return env.CAREPATH_ADMIN_PASSWORD;
+  const username = env.CAREPATH_ADMIN_USERNAME || "admin";
+  if (env.CAREPATH_ADMIN_PASSWORD) {
+    return { username, password: env.CAREPATH_ADMIN_PASSWORD };
+  }
 
   const password = randomBytes(32).toString("base64url");
   const envPath = resolve(root, ".env.local");
@@ -18,10 +21,10 @@ function getLocalAdminPassword(mode) {
   appendFileSync(envPath, `${existing && !existing.endsWith("\n") ? "\n" : ""}CAREPATH_ADMIN_PASSWORD=${password}\n`, { mode: 0o600 });
   chmodSync(envPath, 0o600);
   console.info("Generated a local records access password in .env.local.");
-  return password;
+  return { username, password };
 }
 
-function localStoragePlugin(adminPassword) {
+function localStoragePlugin({ username, password }) {
   let store;
 
   function attachApi(server) {
@@ -32,7 +35,11 @@ function localStoragePlugin(adminPassword) {
     store = createLocalStore(databasePath);
     chmodSync(databasePath, 0o600);
     store.cleanup();
-    server.middlewares.use(createLocalApiHandler({ store, adminPassword }));
+    server.middlewares.use(createLocalApiHandler({
+      store,
+      adminUsername: username,
+      adminPassword: password
+    }));
     server.httpServer?.once("close", () => store.close());
   }
 
@@ -44,7 +51,7 @@ function localStoragePlugin(adminPassword) {
 }
 
 export default defineConfig(({ command, mode }) => ({
-  plugins: command === "serve" ? [localStoragePlugin(getLocalAdminPassword(mode))] : [],
+  plugins: command === "serve" ? [localStoragePlugin(getLocalAdminCredentials(mode))] : [],
   server: { host: "127.0.0.1" },
   preview: { host: "127.0.0.1" },
   build: {

@@ -12,42 +12,18 @@ const severityInput = document.querySelector("#severity");
 const results = document.querySelector("#results");
 const formError = document.querySelector("#form-error");
 const backToDetailsButton = document.querySelector("#back-to-details");
-const firebasePanel = document.querySelector("#firebase-panel");
-const firebaseMessage = document.querySelector("#firebase-message");
-const accountForm = document.querySelector("#account-form");
-const accountSession = document.querySelector("#account-session");
-const accountSessionEmail = document.querySelector("#account-session-email");
-const accountVerification = document.querySelector("#account-verification");
-const refreshVerificationButton = document.querySelector("#refresh-verification");
-const resendVerificationButton = document.querySelector("#resend-verification");
-const signOutButton = document.querySelector("#sign-out");
+const storagePanel = document.querySelector("#storage-panel");
+const storageMessage = document.querySelector("#storage-message");
 const demoModeButton = document.querySelector("#demo-mode");
-const firebaseError = document.querySelector("#firebase-error");
+const storageError = document.querySelector("#storage-error");
 const storageNotice = document.querySelector("#storage-notice");
 const consentCopy = document.querySelector("#consent-copy");
 const privacyAcknowledgement = document.querySelector("#privacy-acknowledgement");
 const intakeFields = document.querySelector("#intake-fields");
 const continueButton = document.querySelector("#continue-to-symptoms");
-const savedRecords = document.querySelector("#saved-records");
-const savedRecordsTitle = document.querySelector("#saved-records h2");
-const savedRecordsStatus = document.querySelector("#saved-records-status");
-const savedRecordsList = document.querySelector("#saved-records-list");
-const refreshRecordsButton = document.querySelector("#refresh-records");
-const localRecordsLink = document.querySelector("#local-records-link");
 const privacyNote = document.querySelector(".privacy-note");
-let firebaseReady = false;
 let localStorageReady = false;
-let retentionReady = false;
 let demoMode = false;
-let activeUser = null;
-let activeUserIsCareStaff = false;
-let firebaseBackend = null;
-const firebaseConfigPresent = [
-  import.meta.env.VITE_FIREBASE_API_KEY,
-  import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  import.meta.env.VITE_FIREBASE_APP_ID
-].every(Boolean);
 
 function makeList(items) {
   const list = document.createElement("ul");
@@ -59,7 +35,7 @@ function makeList(items) {
   return list;
 }
 
-function showGuidance(guidance, savedRecordId = null, savedLocally = false) {
+function showGuidance(guidance, savedRecordId = null) {
   results.replaceChildren();
 
   const header = document.createElement("div");
@@ -101,17 +77,15 @@ function showGuidance(guidance, savedRecordId = null, savedLocally = false) {
   saveStatus.className = savedRecordId ? "saved-confirmation" : "prototype-confirmation";
   const unsavedMessage = demoMode
     ? "This check-in was not saved. It stayed only in this page session because you chose unsaved demo mode."
-    : "This check-in was not saved. Firebase is not connected; this guidance is only for this page session.";
-  if (savedRecordId && savedLocally) {
+    : "This check-in was not saved. Local SQLite is unavailable; this guidance is only for this page session.";
+  if (savedRecordId) {
     saveStatus.textContent = `Saved on this computer as local record ${savedRecordId}. It will be deleted after 30 days. `;
     const recordsAnchor = document.createElement("a");
     recordsAnchor.href = "records.html";
     recordsAnchor.textContent = "Open the local records viewer.";
     saveStatus.append(recordsAnchor);
   } else {
-    saveStatus.textContent = savedRecordId
-      ? `Saved to your account as record ${savedRecordId}. It is scheduled for deletion after 30 days; Firestore deletion may take up to 24 hours after expiry. Only you and authorized care staff can access it.`
-      : unsavedMessage;
+    saveStatus.textContent = unsavedMessage;
   }
   const clearButton = document.createElement("button");
   clearButton.className = "clear-button";
@@ -123,27 +97,10 @@ function showGuidance(guidance, savedRecordId = null, savedLocally = false) {
   results.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function setFirebaseError(message) {
-  if (!firebaseError) return;
-  firebaseError.textContent = message;
-  firebaseError.hidden = !message;
-}
-
-function firebaseErrorMessage(error, action) {
-  if (!error.code && error.message) return `${action} failed. ${error.message}`;
-  const messages = {
-    "auth/email-already-in-use": "That email already has an account. Sign in instead.",
-    "auth/invalid-credential": "The email or password is incorrect.",
-    "auth/invalid-email": "Enter a valid email address.",
-    "auth/weak-password": "Choose a stronger password with at least 8 characters.",
-    "auth/too-many-requests": "Too many attempts. Wait a while and try again.",
-    "auth/network-request-failed": "Could not reach Firebase. Check your connection and try again.",
-    "auth/operation-not-allowed": "Email/password sign-in is not enabled in Firebase Authentication.",
-    "permission-denied": "Firebase denied this request. Check the deployed Firestore rules and account permissions.",
-    "unavailable": "Firebase is temporarily unavailable. Try again."
-  };
-  const detail = messages[error.code] ?? `Firebase returned ${error.code ?? "an unknown error"}.`;
-  return `${action} failed. ${detail}`;
+function setStorageError(message) {
+  if (!storageError) return;
+  storageError.textContent = message;
+  storageError.hidden = !message;
 }
 
 function setPersonalFieldsRequired(required) {
@@ -154,27 +111,15 @@ function setPersonalFieldsRequired(required) {
 function setStorageConsentCopy(storageMode) {
   if (!storageNotice || !consentCopy) return;
   const heading = document.createElement("strong");
-  if (storageMode === "firebase") {
-    setPersonalFieldsRequired(true);
-    heading.textContent = "Your check-in will be saved to Firebase.";
-    storageNotice.replaceChildren(
-      heading,
-      document.createTextNode(" Your name, exact age, symptoms, and the optional phone number you provide will be included. No address is collected. Only you and authorized care staff can access it. It is scheduled for deletion after 30 days; Firestore deletion may take up to 24 hours after expiry.")
-    );
-    storageNotice.classList.add("secure-storage-notice");
-    consentCopy.textContent = "I consent to save my name, exact age, symptoms, and any optional phone number I provide to this Firebase project for 30 days. I understand that only my verified account and authorized care staff can access the record, and I can delete it sooner.";
-    const submitButton = symptomForm.querySelector('button[type="submit"]');
-    submitButton.textContent = "Save & get guidance →";
-    if (privacyNote) privacyNote.textContent = "Saved to Firebase after consent";
-  } else if (storageMode === "local") {
+  if (storageMode === "local") {
     setPersonalFieldsRequired(true);
     heading.textContent = "Your check-in will be saved on this computer.";
     storageNotice.replaceChildren(
       heading,
-      document.createTextNode(" Your name, exact age, symptoms, and optional phone number will be stored in a local SQLite database on this computer for 30 days. Anyone with the local records password can view them. This storage is not shared or suitable for a public website.")
+      document.createTextNode(" Your name, exact age, symptoms, and any optional gender identity or phone number you provide will be stored in a local SQLite database on this computer for 30 days. Anyone with the admin credentials can view them. This storage is not shared or suitable for a public website.")
     );
     storageNotice.classList.add("secure-storage-notice");
-    consentCopy.textContent = "I consent to save my name, exact age, symptoms, and any optional phone number I provide on this computer for 30 days. I understand that the local administrator can view the record and delete it sooner.";
+    consentCopy.textContent = "I consent to save my name, exact age, symptoms, and any optional gender identity or phone number I provide on this computer for 30 days. I understand that the local administrator can view the record and delete it sooner.";
     const submitButton = symptomForm.querySelector('button[type="submit"]');
     submitButton.textContent = "Save locally & get guidance →";
     if (privacyNote) privacyNote.textContent = "Stored on this computer after consent";
@@ -183,7 +128,7 @@ function setStorageConsentCopy(storageMode) {
     heading.textContent = "Prototype: nothing is saved.";
     storageNotice.replaceChildren(
       heading,
-      document.createTextNode(" Your check-in stays in this page session and is not sent or saved. Name and exact age are optional in demo mode. Don’t enter real patient information.")
+      document.createTextNode(" Your check-in stays in this page session and is not sent or saved. Name, exact age, and gender identity are optional in demo mode. Don’t enter real patient information.")
     );
     storageNotice.classList.remove("secure-storage-notice");
     consentCopy.textContent = "I understand demo mode does not save or send my check-in. I can leave personal details blank.";
@@ -196,7 +141,7 @@ function setStorageConsentCopy(storageMode) {
 function startDemoMode() {
   demoMode = true;
   setStorageConsentCopy("demo");
-  firebaseMessage.textContent = "Unsaved demo mode. This check-in stays in this page session and will not be sent to a database.";
+  storageMessage.textContent = "Unsaved demo mode. This check-in stays in this page session and will not be sent to a database.";
   demoModeButton.hidden = true;
   personalForm.hidden = false;
   symptomForm.hidden = true;
@@ -218,242 +163,29 @@ function resetFormEntries() {
   document.querySelector("#preferred-name").focus();
 }
 
-function makeSavedRecordCard(record, isCareStaff) {
-  const card = document.createElement("article");
-  card.className = "saved-record-card";
-  const title = document.createElement("h3");
-  const savedDate = record.createdAt?.toDate?.();
-  title.textContent = `${record.preferredName || "Check-in"}${savedDate ? ` · ${savedDate.toLocaleString()}` : ""}`;
-  const meta = document.createElement("p");
-  const details = [
-    record.age !== undefined ? `Age: ${record.age}` : "",
-    record.phone ? `Phone: ${record.phone}` : "",
-    isCareStaff ? `Owner reference: ${record.ownerUid}` : ""
-  ].filter(Boolean);
-  meta.textContent = details.join(" · ");
-  const symptoms = document.createElement("p");
-  symptoms.textContent = record.symptoms;
-  const summary = document.createElement("p");
-  summary.className = "saved-record-summary";
-  summary.textContent = `Duration: ${record.duration} · Severity: ${record.severity}`;
-  const deleteButton = document.createElement("button");
-  deleteButton.className = "clear-button";
-  deleteButton.type = "button";
-  deleteButton.textContent = "Delete record";
-  deleteButton.addEventListener("click", async () => {
-    if (!window.confirm("Permanently delete this saved check-in?")) return;
-    deleteButton.disabled = true;
-    try {
-      await firebaseBackend.removeIntake(record.id);
-      await loadSavedRecords(activeUser, activeUserIsCareStaff);
-    } catch (error) {
-      savedRecordsStatus.textContent = firebaseErrorMessage(error, "Deleting the record");
-      deleteButton.disabled = false;
-    }
-  });
-  card.append(title, meta, symptoms, summary, deleteButton);
-  return card;
-}
-
-async function loadSavedRecords(user, isCareStaff) {
-  if (!savedRecords || !user) return;
-  savedRecords.hidden = false;
-  savedRecordsTitle.textContent = isCareStaff ? "Recent patient check-ins" : "Saved check-ins";
-  savedRecordsStatus.textContent = "Loading saved check-ins…";
-  savedRecordsList.replaceChildren();
-  try {
-    const records = await firebaseBackend.getSavedIntakes(user, isCareStaff);
-    if (records.length === 0) {
-      savedRecordsStatus.textContent = isCareStaff ? "No patient check-ins found." : "You don’t have any saved check-ins yet.";
-      return;
-    }
-    savedRecordsStatus.textContent = isCareStaff
-      ? `Showing up to ${records.length} recent check-ins. Staff access is enabled for this verified account.`
-      : `Showing ${records.length} of your most recent check-ins.`;
-    for (const record of records) {
-      savedRecordsList.append(makeSavedRecordCard(record, isCareStaff));
-    }
-  } catch (error) {
-    savedRecordsStatus.textContent = firebaseErrorMessage(error, "Loading saved check-ins");
-  }
-}
-
-async function updateAuthenticatedState(user) {
-  activeUser = user;
-  setFirebaseError("");
-  accountForm.hidden = Boolean(user);
-  accountSession.hidden = !user;
-
-  if (!user) {
-    demoMode = false;
-    activeUserIsCareStaff = false;
-    demoModeButton.hidden = false;
-    personalForm.hidden = true;
-    symptomForm.hidden = true;
-    savedRecords.hidden = true;
-    firebaseMessage.textContent = "Sign in or create a verified email account before entering information to be saved, or choose unsaved demo mode.";
-    return;
-  }
-
-  demoMode = false;
-  accountSessionEmail.textContent = user.email ?? "";
-  const verified = user.emailVerified;
-  accountVerification.hidden = verified;
-  refreshVerificationButton.hidden = verified;
-  resendVerificationButton.hidden = verified;
-  personalForm.hidden = !verified;
-  symptomForm.hidden = true;
-  privacyAcknowledgement.checked = false;
-  intakeFields.disabled = true;
-  continueButton.disabled = true;
-
-  if (!verified) {
-    activeUserIsCareStaff = false;
-    demoModeButton.hidden = false;
-    savedRecords.hidden = true;
-    firebaseMessage.textContent = "Check your inbox for Firebase’s verification email. Verify your address before continuing, or use unsaved demo mode.";
-    return;
-  }
+async function initializeStorage() {
+  if (!storagePanel || !personalForm || !symptomForm) return;
 
   try {
-    activeUserIsCareStaff = await firebaseBackend.hasCareStaffClaim(user);
+    const response = await fetch("/api/local/status", { cache: "no-store" });
+    const status = await response.json();
+    if (!response.ok || status.storage !== "local-sqlite" || status.localOnly !== true) {
+      throw new Error(status.error ?? "The local SQLite service is unavailable.");
+    }
+    localStorageReady = true;
+    storageMessage.textContent = "Local SQLite is active. Consented check-ins are stored only on this computer and deleted after 30 days.";
+    demoModeButton.textContent = "Continue without saving";
+    demoModeButton.hidden = false;
+    personalForm.hidden = false;
+    setStorageConsentCopy("local");
+    return;
   } catch (error) {
-    activeUserIsCareStaff = false;
-    setFirebaseError(firebaseErrorMessage(error, "Checking staff access"));
+    localStorageReady = false;
+    storageMessage.textContent = "Local SQLite is unavailable. Check-ins cannot be saved; you can continue in unsaved demo mode.";
+    setStorageError(`Checking local storage failed: ${error.message}`);
   }
-  try {
-    retentionReady = await firebaseBackend.isRetentionEnabled();
-  } catch (error) {
-    retentionReady = false;
-    setFirebaseError(firebaseErrorMessage(error, "Checking the 30-day deletion policy"));
-  }
-  if (!retentionReady) {
-    demoModeButton.hidden = false;
-    personalForm.hidden = true;
-    firebaseMessage.textContent = "Firebase is connected, but the 30-day deletion policy is not confirmed. Enable Firestore TTL and the setup marker before saving real check-ins, or use unsaved demo mode.";
-    await loadSavedRecords(user, activeUserIsCareStaff);
-    return;
-  }
-
-  demoModeButton.hidden = true;
-  personalForm.hidden = false;
-  firebaseMessage.textContent = "Your email is verified. Complete the separate storage consent before saving a check-in.";
-  setStorageConsentCopy("firebase");
-  await loadSavedRecords(user, activeUserIsCareStaff);
-}
-
-async function initializeFirebaseForm() {
-  if (!firebasePanel || !personalForm || !symptomForm) return;
-
-  if (!firebaseConfigPresent) {
-    firebaseReady = false;
-    try {
-      const response = await fetch("/api/local/status", { cache: "no-store" });
-      const status = await response.json();
-      if (!response.ok || status.storage !== "local-sqlite" || status.localOnly !== true) {
-        throw new Error(status.error ?? "The local SQLite service is unavailable.");
-      }
-      localStorageReady = true;
-      firebaseMessage.textContent = "Local SQLite is active. Check-ins are stored only on this computer and deleted after 30 days.";
-      demoModeButton.textContent = "Continue without saving";
-      demoModeButton.hidden = false;
-      personalForm.hidden = false;
-      localRecordsLink.hidden = false;
-      setStorageConsentCopy("local");
-      return;
-    } catch (error) {
-      localStorageReady = false;
-      firebaseMessage.textContent = "Local SQLite is unavailable. This check-in can only run in unsaved demo mode.";
-      setFirebaseError(`Checking local storage failed: ${error.message}`);
-    }
-    demoModeButton.hidden = false;
-    setStorageConsentCopy("demo");
-    return;
-  }
-
-  try {
-    firebaseBackend = await import("./firebase-intake.js");
-  } catch (error) {
-    firebaseMessage.textContent = "Firebase could not be loaded. Check the network and app build; check-ins are disabled.";
-    setFirebaseError(`Loading the Firebase SDK failed: ${error.message}`);
-    demoModeButton.hidden = false;
-    setStorageConsentCopy("demo");
-    return;
-  }
-  if (!firebaseBackend.isFirebaseConfigured) {
-    firebaseMessage.textContent = "Firebase configuration is incomplete. Check the VITE_FIREBASE values in .env.local.";
-    demoModeButton.hidden = false;
-    setStorageConsentCopy("demo");
-    return;
-  }
-
-  firebaseReady = true;
-  setStorageConsentCopy("firebase");
-  accountForm.hidden = false;
-  firebaseMessage.textContent = "Sign in or create a verified email account before entering information to be saved.";
-
-  accountForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const action = event.submitter?.dataset.authAction;
-    if (action !== "sign-in" && action !== "sign-up") return;
-    const submitButtons = accountForm.querySelectorAll('button[type="submit"]');
-    submitButtons.forEach((button) => { button.disabled = true; });
-    setFirebaseError("");
-    try {
-      const email = accountForm.elements.email.value.trim();
-      const password = accountForm.elements.password.value;
-      if (action === "sign-up") {
-        await firebaseBackend.createAccount(email, password);
-        firebaseMessage.textContent = "Account created. Verify your email before entering or saving health information.";
-      } else {
-        await firebaseBackend.signIn(email, password);
-      }
-      accountForm.elements.password.value = "";
-    } catch (error) {
-      setFirebaseError(firebaseErrorMessage(error, action === "sign-up" ? "Creating the account" : "Signing in"));
-    } finally {
-      submitButtons.forEach((button) => { button.disabled = false; });
-    }
-  });
-
-  signOutButton.addEventListener("click", async () => {
-    try {
-      resetFormEntries();
-      await firebaseBackend.signOutAccount();
-    } catch (error) {
-      setFirebaseError(firebaseErrorMessage(error, "Signing out"));
-    }
-  });
-
-  refreshVerificationButton.addEventListener("click", async () => {
-    try {
-      await firebaseBackend.refreshUser(activeUser);
-      await updateAuthenticatedState(activeUser);
-      if (!activeUser.emailVerified) {
-        setFirebaseError("Firebase has not confirmed the email yet. Open the verification link, then try again.");
-      }
-    } catch (error) {
-      setFirebaseError(firebaseErrorMessage(error, "Refreshing email verification"));
-    }
-  });
-
-  resendVerificationButton.addEventListener("click", async () => {
-    try {
-      await firebaseBackend.resendVerification(activeUser);
-      firebaseMessage.textContent = "A new verification email has been sent.";
-      setFirebaseError("");
-    } catch (error) {
-      setFirebaseError(firebaseErrorMessage(error, "Sending the verification email"));
-    }
-  });
-
-  firebaseBackend.watchAuth((user) => {
-    updateAuthenticatedState(user).catch((error) => {
-      setFirebaseError(firebaseErrorMessage(error, "Checking the signed-in account"));
-    });
-  }).catch((error) => {
-    setFirebaseError(firebaseErrorMessage(error, "Preparing the secure account session"));
-  });
+  demoModeButton.hidden = false;
+  setStorageConsentCopy("demo");
 }
 
 demoModeButton?.addEventListener("click", startDemoMode);
@@ -462,11 +194,7 @@ if (personalForm && symptomForm) {
   personalForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (localStorageReady && !demoMode && !privacyAcknowledgement.checked) {
-      setFirebaseError("Agree to the local 30-day storage notice before continuing.");
-      return;
-    }
-    if (firebaseReady && !demoMode && (!activeUser?.emailVerified || !privacyAcknowledgement.checked)) {
-      setFirebaseError("Sign in with a verified email and agree to the 30-day storage notice before continuing.");
+      setStorageError("Agree to the local 30-day storage notice before continuing.");
       return;
     }
     personalForm.hidden = true;
@@ -488,12 +216,12 @@ if (symptomForm) {
     const guidance = getGuidance(symptoms, durationInput.value, severityInput.value);
     if (localStorageReady && !demoMode) {
       if (!privacyAcknowledgement.checked) {
-        setFirebaseError("Your local storage consent is required before saving this check-in.");
+        setStorageError("Your local storage consent is required before saving this check-in.");
         return;
       }
       const submitButton = symptomForm.querySelector('button[type="submit"]');
       submitButton.disabled = true;
-      setFirebaseError("");
+      setStorageError("");
       try {
         const response = await fetch("/api/local/intakes", {
           method: "POST",
@@ -502,6 +230,7 @@ if (symptomForm) {
             consent: true,
             preferredName: personalForm.elements.preferredName.value,
             age: Number(personalForm.elements.age.value),
+            gender: personalForm.elements.gender.value,
             phone: personalForm.elements.phone.value,
             symptoms,
             duration: durationInput.value,
@@ -510,39 +239,15 @@ if (symptomForm) {
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "The local database rejected the check-in.");
-        showGuidance(guidance, result.id, true);
+        showGuidance(guidance, result.id);
       } catch (error) {
-        setFirebaseError(`Saving locally failed. ${error.message}`);
+        setStorageError(`Saving locally failed. ${error.message}`);
       } finally {
         submitButton.disabled = false;
       }
       return;
     }
-    if (firebaseReady && !demoMode) {
-      if (!activeUser?.emailVerified || !privacyAcknowledgement.checked) {
-        setFirebaseError("Your verified sign-in or storage consent has expired. Sign in again before saving this check-in.");
-        return;
-      }
-      const submitButton = symptomForm.querySelector('button[type="submit"]');
-      submitButton.disabled = true;
-      setFirebaseError("");
-      try {
-        const details = {
-          preferredName: personalForm.elements.preferredName.value,
-          age: personalForm.elements.age.value,
-          phone: personalForm.elements.phone.value
-        };
-        const recordId = await firebaseBackend.saveIntake(activeUser, details, symptoms, durationInput.value, severityInput.value);
-        showGuidance(guidance, recordId);
-        await loadSavedRecords(activeUser, activeUserIsCareStaff);
-      } catch (error) {
-        setFirebaseError(firebaseErrorMessage(error, "Saving the check-in"));
-      } finally {
-        submitButton.disabled = false;
-      }
-    } else {
-      showGuidance(guidance);
-    }
+    showGuidance(guidance);
   });
 
   symptomsInput.addEventListener("input", () => {
@@ -567,11 +272,7 @@ privacyAcknowledgement?.addEventListener("change", () => {
   continueButton.disabled = !privacyAcknowledgement.checked;
 });
 
-refreshRecordsButton?.addEventListener("click", () => {
-  loadSavedRecords(activeUser, activeUserIsCareStaff);
-});
-
-initializeFirebaseForm();
+initializeStorage();
 
 const locationInput = document.querySelector("#location");
 const locationStatus = document.querySelector("#location-status");

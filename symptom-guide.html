@@ -16,33 +16,16 @@
     <header class="topbar">
       <a class="brand" href="index.html" aria-label="CarePath home"><span class="brand-mark" aria-hidden="true">+</span><span>carepath</span></a>
       <nav class="top-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a aria-current="page" href="symptom-guide.html">Symptom guide</a><a href="find-care.html">Find care</a><a class="nav-help" href="emergency.html">Emergency help</a>
+        <a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a aria-current="page" href="symptom-guide.html">Symptom guide</a><a href="find-care.html">Find care</a><a href="records.html">Admin reports</a><a class="nav-help" href="emergency.html">Emergency help</a>
       </nav>
     </header>
     <main class="tool-page">
       <section class="page-intro"><div class="eyebrow">YOUR HEALTH, YOUR PACE</div><h1>Let’s start with you.</h1><p>Share your details first, then describe what you’re feeling to get general guidance about possible next steps. This tool cannot tell you what condition you have.</p></section>
       <section class="safety-strip"><span class="safety-icon" aria-hidden="true">!</span><p><strong>Having a medical emergency?</strong> Severe trouble breathing, chest pain, signs of stroke, or immediate danger need urgent help. <a href="emergency.html">Read emergency guidance <span aria-hidden="true">→</span></a></p></section>
-      <section class="firebase-panel" id="firebase-panel" aria-live="polite">
-        <div class="firebase-message" id="firebase-message"><strong>Checking storage setup…</strong></div>
-        <form id="account-form" autocomplete="on" hidden>
-          <div class="account-heading"><div><div class="eyebrow">SECURE YOUR CHECK-INS</div><h2>Sign in to save records</h2><p>Use a verified email account to save and revisit your check-ins. Your password is handled by Firebase Authentication, not stored in CarePath records.</p></div></div>
-          <div class="account-fields">
-            <div class="select-field"><label class="field-label" for="account-email">Email address</label><input id="account-email" name="email" type="email" autocomplete="email" required></div>
-            <div class="select-field"><label class="field-label" for="account-password">Password</label><input id="account-password" name="password" type="password" minlength="8" autocomplete="current-password" required></div>
-          </div>
-          <div class="form-actions"><button class="primary-button" type="submit" data-auth-action="sign-in">Sign in</button><button class="secondary-button" type="submit" data-auth-action="sign-up">Create account</button></div>
-        </form>
-        <div class="account-session" id="account-session" hidden>
-          <div><strong id="account-session-label">Signed in</strong><p id="account-session-email"></p><p class="account-verification" id="account-verification" hidden>Verify your email before saving health information.</p></div>
-          <div class="account-session-actions">
-            <button class="secondary-button" id="refresh-verification" type="button" hidden>I've verified my email</button>
-            <button class="secondary-button" id="resend-verification" type="button" hidden>Resend verification email</button>
-            <button class="text-button" id="sign-out" type="button">Sign out</button>
-          </div>
-        </div>
-        <button class="secondary-button" id="demo-mode" type="button" hidden>Continue in unsaved demo mode</button>
-        <a class="secondary-button" id="local-records-link" href="records.html" hidden>Open local records viewer</a>
-        <p class="firebase-error" id="firebase-error" role="alert" hidden></p>
+      <section class="storage-panel" id="storage-panel" aria-live="polite">
+        <div class="storage-message" id="storage-message"><strong>Checking local storage…</strong></div>
+        <button class="secondary-button" id="demo-mode" type="button" hidden>Continue without saving</button>
+        <p class="storage-error" id="storage-error" role="alert" hidden></p>
       </section>
       <section class="checker-section">
         <div class="checker-layout">
@@ -50,12 +33,13 @@
             <form id="personal-form" autocomplete="off" hidden>
               <div class="intake-progress"><span class="progress-current">01</span><span>YOUR DETAILS</span><span class="progress-line"></span><span>02 SYMPTOMS</span></div>
               <h2 class="intake-title">A little about you</h2>
-              <p class="intake-description">Name and exact age are required only when saving a check-in. They’re optional in unsaved demo mode. Phone is always optional; no address is collected.</p>
+              <p class="intake-description">Name and exact age are required only when saving a check-in. Gender identity and phone are optional. These details are optional in unsaved demo mode; no address is collected.</p>
               <div class="prototype-notice" id="storage-notice"><strong>Checking local storage.</strong> Check-ins are saved only after you consent. If local storage is unavailable, you can continue without saving.</div>
               <label class="consent-check"><input id="privacy-acknowledgement" type="checkbox" required><span id="consent-copy">Review the storage notice and choose whether to save this check-in before continuing.</span></label>
               <fieldset class="personal-fields" id="intake-fields" disabled>
                 <div class="select-field personal-name"><label class="field-label" for="preferred-name">Your name <span class="optional-label">Required to save</span></label><input id="preferred-name" name="preferredName" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name" required></div>
                 <div class="select-field"><label class="field-label" for="age">Exact age <span class="optional-label">Required to save</span></label><input id="age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" autocomplete="off" placeholder="Age in years" required></div>
+                <div class="select-field personal-gender"><label class="field-label" for="gender">Gender identity <span class="optional-label">Optional</span></label><input id="gender" name="gender" type="text" autocomplete="off" maxlength="80" placeholder="How you describe your gender"><span class="field-hint">Leave blank if you prefer not to say.</span></div>
                 <div class="select-field"><label class="field-label" for="phone-number">Phone number <span class="optional-label">Optional</span></label><input id="phone-number" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Only if you want to provide it"></div>
               </fieldset>
               <button class="primary-button" id="continue-to-symptoms" type="submit" disabled>Continue to symptoms <span aria-hidden="true">→</span></button>
@@ -77,11 +61,6 @@
           <aside class="check-aside"><div class="aside-icon" aria-hidden="true">✦</div><h2>A helpful place to start</h2><p>This guide can help you think through care options. It can’t tell you exactly what condition you have.</p><div class="aside-divider"></div><div class="aside-list"><span>01</span><p><b>Share what you notice</b><br>Use your own words, even if you’re unsure.</p></div><div class="aside-list"><span>02</span><p><b>Get a sensible next step</b><br>We’ll help you decide how soon to get support.</p></div></aside>
         </div>
         <section class="results" id="results" aria-live="polite" hidden></section>
-      </section>
-      <section class="saved-records" id="saved-records" hidden>
-        <div class="saved-records-heading"><div><div class="eyebrow">YOUR PRIVATE HISTORY</div><h2>Saved check-ins</h2></div><button class="text-button" id="refresh-records" type="button">Refresh</button></div>
-        <p class="saved-records-status" id="saved-records-status" aria-live="polite"></p>
-        <div class="saved-records-list" id="saved-records-list"></div>
       </section>
       <section class="tool-next"><p>Looking for a nearby hospital, clinic, or lab?</p><a href="find-care.html">Find care near you <span aria-hidden="true">→</span></a></section>
     </main>

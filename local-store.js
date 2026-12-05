@@ -12,7 +12,7 @@ function validateIntake(input) {
     throw new LocalIntakeValidationError("Check-in data is required.");
   }
 
-  const allowedFields = new Set(["consent", "preferredName", "age", "phone", "symptoms", "duration", "severity"]);
+  const allowedFields = new Set(["consent", "preferredName", "age", "gender", "phone", "symptoms", "duration", "severity"]);
   if (Object.keys(input).some((field) => !allowedFields.has(field))) {
     throw new LocalIntakeValidationError("The check-in contains an unsupported field.");
   }
@@ -22,6 +22,10 @@ function validateIntake(input) {
 
   const preferredName = typeof input.preferredName === "string" ? input.preferredName.trim() : "";
   const age = input.age;
+  if (input.gender !== undefined && input.gender !== null && typeof input.gender !== "string") {
+    throw new LocalIntakeValidationError("Gender identity must be text when provided.");
+  }
+  const gender = typeof input.gender === "string" ? input.gender.trim() || null : null;
   const phone = input.phone === undefined || input.phone === "" ? null : input.phone;
   const symptoms = typeof input.symptoms === "string" ? input.symptoms.trim() : "";
   if (!preferredName || preferredName.length > 80) {
@@ -29,6 +33,9 @@ function validateIntake(input) {
   }
   if (!Number.isInteger(age) || age < 0 || age > 120) {
     throw new LocalIntakeValidationError("Age must be a whole number from 0 to 120.");
+  }
+  if (gender !== null && gender.length > 80) {
+    throw new LocalIntakeValidationError("Gender identity must be 80 characters or fewer.");
   }
   if (phone !== null && (typeof phone !== "string" || phone.trim().length === 0 || phone.trim().length > 30)) {
     throw new LocalIntakeValidationError("Phone number must be 1 to 30 characters when provided.");
@@ -43,6 +50,7 @@ function validateIntake(input) {
   return {
     preferredName,
     age,
+    gender,
     phone: phone?.trim() ?? null,
     symptoms,
     duration: input.duration,
@@ -58,6 +66,7 @@ export function createLocalStore(databasePath) {
       id TEXT PRIMARY KEY NOT NULL,
       preferred_name TEXT NOT NULL CHECK(length(preferred_name) BETWEEN 1 AND 80),
       age INTEGER NOT NULL CHECK(age BETWEEN 0 AND 120),
+      gender TEXT CHECK(gender IS NULL OR length(gender) BETWEEN 1 AND 80),
       phone TEXT CHECK(phone IS NULL OR length(phone) BETWEEN 1 AND 30),
       symptoms TEXT NOT NULL CHECK(length(symptoms) BETWEEN 1 AND 1000),
       duration TEXT NOT NULL CHECK(duration IN ('today', 'few-days', 'week', 'longer', 'unsure')),
@@ -68,14 +77,18 @@ export function createLocalStore(databasePath) {
     CREATE INDEX IF NOT EXISTS intakes_created_at ON intakes(created_at DESC);
     CREATE INDEX IF NOT EXISTS intakes_expires_at ON intakes(expires_at);
   `);
+  const intakeColumns = database.prepare("PRAGMA table_info(intakes)").all();
+  if (!intakeColumns.some((column) => column.name === "gender")) {
+    database.exec("ALTER TABLE intakes ADD COLUMN gender TEXT CHECK(gender IS NULL OR length(gender) BETWEEN 1 AND 80)");
+  }
 
   const insertIntake = database.prepare(`
-    INSERT INTO intakes (id, preferred_name, age, phone, symptoms, duration, severity, created_at, expires_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO intakes (id, preferred_name, age, gender, phone, symptoms, duration, severity, created_at, expires_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const deleteExpired = database.prepare("DELETE FROM intakes WHERE expires_at <= ?");
   const readRecentIntakes = database.prepare(`
-    SELECT id, preferred_name, age, phone, symptoms, duration, severity, created_at, expires_at
+    SELECT id, preferred_name, age, gender, phone, symptoms, duration, severity, created_at, expires_at
     FROM intakes
     ORDER BY created_at DESC
     LIMIT 100
@@ -100,6 +113,7 @@ export function createLocalStore(databasePath) {
         id,
         intake.preferredName,
         intake.age,
+        intake.gender,
         intake.phone,
         intake.symptoms,
         intake.duration,
@@ -115,6 +129,7 @@ export function createLocalStore(databasePath) {
         id: row.id,
         preferredName: row.preferred_name,
         age: row.age,
+        gender: row.gender,
         phone: row.phone,
         symptoms: row.symptoms,
         duration: row.duration,

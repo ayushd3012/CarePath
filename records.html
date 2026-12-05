@@ -1,51 +1,67 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f8f6">
-    <meta name="description" content="Review check-ins saved to this CarePath computer.">
-    <title>Local records — CarePath</title>
-    <link rel="stylesheet" href="styles.css">
-  </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="index.html" aria-label="CarePath home"><span class="brand-mark" aria-hidden="true">+</span><span>carepath</span></a>
-      <nav class="top-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="how-it-works.html">How it works</a>
-        <a href="symptom-guide.html">Symptom guide</a>
-        <a href="find-care.html">Find care</a>
-        <a class="nav-help" href="emergency.html">Emergency help</a>
-      </nav>
-    </header>
-    <main class="tool-page">
-      <section class="page-intro">
-        <div class="eyebrow">LOCAL DATABASE</div>
-        <h1>Saved check-ins on this computer.</h1>
-        <p>These records are stored in a local SQLite database. This viewer is available only through the local CarePath server and requires its local access password.</p>
-      </section>
-      <section class="prototype-notice secure-storage-notice">
-        <strong>Private, local storage only.</strong>
-        Do not use this prototype for public, shared, or real patient-care systems. Anyone with access to this computer and local access password can view records. Check-ins are removed after 30 days.
-      </section>
-      <section class="saved-records local-records-page">
-        <div class="saved-records-heading">
-          <div><div class="eyebrow">PASSWORD PROTECTED</div><h2>Check-in records</h2></div>
-          <button class="text-button" id="local-records-sign-out" type="button" hidden>Lock records</button>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f6">
+  <meta name="description" content="Review check-ins saved to this CarePath computer.">
+  <title>Local records — CarePath</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="CarePath home"><span class="brand-mark"
+        aria-hidden="true">+</span><span>carepath</span></a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="symptom-guide.html">Symptom guide</a>
+      <a href="find-care.html">Find care</a>
+      <a aria-current="page" href="records.html">Admin reports</a>
+      <a class="nav-help" href="emergency.html">Emergency help</a>
+    </nav>
+  </header>
+  <main class="tool-page">
+    <section class="page-intro">
+      <div class="eyebrow">LOCAL DATABASE</div>
+      <h1>Saved check-ins on this computer.</h1>
+      <p>These records are stored in a local SQLite database on this computer. Viewing and deleting records requires the
+        admin username and password.</p>
+    </section>
+    <section class="prototype-notice secure-storage-notice">
+      <strong>Private, local storage only.</strong>
+      Do not use this prototype for public, shared, or real patient-care systems. Anyone with access to this computer
+      and admin credentials can view records. Check-ins are removed after 30 days.
+    </section>
+    <section class="saved-records local-records-page">
+      <div class="saved-records-heading">
+        <div>
+          <div class="eyebrow">ADMIN ACCESS ONLY</div>
+          <h2>Check-in records</h2>
         </div>
-        <form class="account-form" id="local-records-login" autocomplete="off">
-          <div class="select-field">
-            <label class="field-label" for="local-records-password">Local records password</label>
-            <input id="local-records-password" name="password" type="password" autocomplete="current-password" required>
-          </div>
-          <button class="primary-button" type="submit">Unlock records</button>
-        </form>
-        <p class="saved-records-status" id="local-records-status" role="status" aria-live="polite"></p>
-        <div class="saved-records-list" id="local-records-list"></div>
-      </section>
-    </main>
-    <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span><span>carepath</span></a><span>General guidance only · Not a diagnosis or substitute for professional care</span><a href="emergency.html">Emergency help</a></footer>
-    <script type="module" src="records.js"></script>
-  </body>
+        <button class="text-button" id="local-records-sign-out" type="button" hidden>Lock records</button>
+      </div>
+      <form class="account-form" id="local-records-login" autocomplete="off">
+        <div class="select-field">
+          <label class="field-label" for="local-records-username">Admin username</label>
+          <input id="local-records-username" name="username" type="text" autocomplete="username" required>
+        </div>
+        <div class="select-field">
+          <label class="field-label" for="local-records-password">Admin password</label>
+          <input id="local-records-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="primary-button" type="submit">Unlock records</button>
+      </form>
+      <p class="saved-records-status" id="local-records-status" role="status" aria-live="polite"></p>
+      <div class="saved-records-list" id="local-records-list"></div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark"
+        aria-hidden="true">+</span><span>carepath</span></a><span>General guidance only · Not a diagnosis or substitute
+      for professional care</span><a href="emergency.html">Emergency help</a></footer>
+  <script type="module" src="records.js"></script>
+</body>
+
 </html>

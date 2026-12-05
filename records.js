@@ -1,4 +1,5 @@
 const loginForm = document.querySelector("#local-records-login");
+const usernameInput = document.querySelector("#local-records-username");
 const passwordInput = document.querySelector("#local-records-password");
 const statusMessage = document.querySelector("#local-records-status");
 const recordsList = document.querySelector("#local-records-list");
@@ -24,7 +25,7 @@ function makeRecordCard(record) {
   const date = new Date(record.createdAt);
   title.textContent = `${record.preferredName} · ${Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString()}`;
   const details = document.createElement("p");
-  details.textContent = `Age: ${record.age}${record.phone ? ` · Phone: ${record.phone}` : ""}`;
+  details.textContent = `Age: ${record.age}${record.gender ? ` · Gender identity: ${record.gender}` : ""}${record.phone ? ` · Phone: ${record.phone}` : ""}`;
   const symptoms = document.createElement("p");
   symptoms.textContent = record.symptoms;
   const summary = document.createElement("p");
@@ -59,7 +60,7 @@ async function loadRecords() {
     const result = await response.json();
     if (response.status === 401) {
       setAuthenticated(false);
-      statusMessage.textContent = "Enter the local records password to continue.";
+      statusMessage.textContent = "Enter the admin username and password to continue.";
       return;
     }
     if (!response.ok) throw new Error(result.error ?? "Could not load local check-ins.");
@@ -85,7 +86,7 @@ loginForm.addEventListener("submit", async (event) => {
     const response = await fetch("/api/local/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: passwordInput.value })
+      body: JSON.stringify({ username: usernameInput.value, password: passwordInput.value })
     });
     const result = await response.json();
     passwordInput.value = "";
