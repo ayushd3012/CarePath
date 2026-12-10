@@ -12,7 +12,7 @@ function validateIntake(input) {
     throw new LocalIntakeValidationError("Check-in data is required.");
   }
 
-  const allowedFields = new Set(["consent", "preferredName", "age", "gender", "phone", "symptoms", "duration", "severity"]);
+  const allowedFields = new Set(["consent", "preferredName", "age", "gender", "symptoms", "duration", "severity"]);
   if (Object.keys(input).some((field) => !allowedFields.has(field))) {
     throw new LocalIntakeValidationError("The check-in contains an unsupported field.");
   }
@@ -26,7 +26,6 @@ function validateIntake(input) {
     throw new LocalIntakeValidationError("Gender identity must be text when provided.");
   }
   const gender = typeof input.gender === "string" ? input.gender.trim() || null : null;
-  const phone = input.phone === undefined || input.phone === "" ? null : input.phone;
   const symptoms = typeof input.symptoms === "string" ? input.symptoms.trim() : "";
   if (!preferredName || preferredName.length > 80) {
     throw new LocalIntakeValidationError("Enter a name between 1 and 80 characters.");
@@ -36,9 +35,6 @@ function validateIntake(input) {
   }
   if (gender !== null && gender.length > 80) {
     throw new LocalIntakeValidationError("Gender identity must be 80 characters or fewer.");
-  }
-  if (phone !== null && (typeof phone !== "string" || phone.trim().length === 0 || phone.trim().length > 30)) {
-    throw new LocalIntakeValidationError("Phone number must be 1 to 30 characters when provided.");
   }
   if (!symptoms || symptoms.length > 1000) {
     throw new LocalIntakeValidationError("Enter symptoms in 1 to 1000 characters.");
@@ -51,7 +47,6 @@ function validateIntake(input) {
     preferredName,
     age,
     gender,
-    phone: phone?.trim() ?? null,
     symptoms,
     duration: input.duration,
     severity: input.severity
@@ -94,6 +89,7 @@ export function createLocalStore(databasePath) {
     LIMIT 100
   `);
   const deleteIntake = database.prepare("DELETE FROM intakes WHERE id = ?");
+  const deleteAllIntakes = database.prepare("DELETE FROM intakes");
 
   function removeExpired(now) {
     deleteExpired.run(now.toISOString());
@@ -114,7 +110,7 @@ export function createLocalStore(databasePath) {
         intake.preferredName,
         intake.age,
         intake.gender,
-        intake.phone,
+        null,
         intake.symptoms,
         intake.duration,
         intake.severity,
@@ -141,6 +137,10 @@ export function createLocalStore(databasePath) {
     remove(id, now = new Date()) {
       removeExpired(now);
       return deleteIntake.run(id).changes > 0;
+    },
+    clear(now = new Date()) {
+      removeExpired(now);
+      return deleteAllIntakes.run().changes;
     },
     close() {
       database.close();

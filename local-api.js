@@ -154,6 +154,12 @@ export function createLocalApiHandler({ store, adminUsername, adminPassword }) {
         return;
       }
 
+      if (request.method === "DELETE" && url.pathname === "/api/local/intakes") {
+        const deleted = store.clear();
+        sendJson(response, 200, { deleted: true, count: deleted });
+        return;
+      }
+
       const deleteMatch = url.pathname.match(/^\/api\/local\/intakes\/([^/]+)$/);
       if (request.method === "DELETE" && deleteMatch) {
         const id = decodeURIComponent(deleteMatch[1]);

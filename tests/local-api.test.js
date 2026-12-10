@@ -13,7 +13,6 @@ function validIntake(overrides = {}) {
     consent: true,
     preferredName: "Test User",
     age: 35,
-    phone: "",
     symptoms: "A test symptom",
     duration: "today",
     severity: "mild",
@@ -132,4 +131,35 @@ test("rejects a correct password paired with the wrong admin username", async (t
     body: JSON.stringify({ username: "not-admin", password: adminPassword })
   });
   assert.equal(response.status, 401);
+});
+
+test("allows an authenticated administrator to delete all check-ins", async (t) => {
+  const baseUrl = await startApi(t);
+  await fetch(`${baseUrl}/api/local/intakes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validIntake())
+  });
+  await fetch(`${baseUrl}/api/local/intakes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(validIntake({ preferredName: "Second User" }))
+  });
+
+  const loginResponse = await fetch(`${baseUrl}/api/local/session`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: adminUsername, password: adminPassword })
+  });
+  const cookie = loginResponse.headers.get("set-cookie").split(";")[0];
+
+  const deleteResponse = await fetch(`${baseUrl}/api/local/intakes`, {
+    method: "DELETE",
+    headers: { Cookie: cookie }
+  });
+  assert.equal(deleteResponse.status, 200);
+  assert.equal((await deleteResponse.json()).count, 2);
+
+  const recordsResponse = await fetch(`${baseUrl}/api/local/intakes`, { headers: { Cookie: cookie } });
+  assert.deepEqual((await recordsResponse.json()).records, []);
 });

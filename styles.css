@@ -205,6 +205,7 @@ h1, h2 { font-family: "Manrope", sans-serif; letter-spacing: -1.7px; }
 .saved-records { max-width: 1124px; margin: 0 auto 34px; padding: 23px; border: 1px solid #e4eae5; border-radius: 10px; background: #fff; }
 .saved-records[hidden] { display: none; }
 .saved-records-heading { display: flex; align-items: center; justify-content: space-between; }
+.record-actions { display: flex; align-items: center; gap: 8px; }
 .saved-records-heading .eyebrow { margin-bottom: 6px; }
 .saved-records-heading h2 { margin: 0; font: 700 19px "Manrope", sans-serif; letter-spacing: -.5px; }
 .saved-records-status { margin: 10px 0 13px; color: #75837b; font-size: 10px; }
@@ -249,6 +250,7 @@ textarea:focus, select:focus, input:focus { border-color: #6ea489; box-shadow: 0
 .result-badge.urgent { color: #a33e36; background: #fbe9e5; }
 .result-badge.soon { color: #946619; background: #fff3dc; }
 .result-header h3 { margin: 0 0 4px; font: 700 17px "Manrope", sans-serif; }
+.result-header h3:focus { outline: 3px solid #b7d7c3; outline-offset: 4px; }
 .result-header p { margin: 0; color: #718078; font-size: 11px; line-height: 1.55; }
 .result-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; margin-top: 18px; }
 .result-panel { padding: 15px; background: #fff; border: 1px solid #e8eee9; border-radius: 8px; }

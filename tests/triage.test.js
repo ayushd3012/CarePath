@@ -13,7 +13,13 @@ test("flags emergency warning phrases for immediate professional help", () => {
     "my throat is closing in a severe allergic reaction",
     "I may have taken an overdose",
     "I have a sudden severe headache",
-    "I want to kill myself"
+    "I want to kill myself",
+    "I am coughing up blood",
+    "I am unable to move my arm",
+    "I have severe abdominal pain",
+    "I am bleeding in pregnancy",
+    "I have anaphylaxis",
+    "the pain is 10 out of 10"
   ]) {
     const guidance = getGuidance(symptom, "today", "mild");
     assert.equal(guidance.level, "urgent", symptom);

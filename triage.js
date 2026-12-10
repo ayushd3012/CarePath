@@ -3,7 +3,11 @@ const emergencyPatterns = [
   /\b(can't breathe|cannot breathe|trouble breathing|difficulty breathing|shortness of breath|gasping|blue lips)\b/i,
   /\b(face droop(?:ed|ing)?|one[- ]sided weakness|slurred speech|sudden confusion)\b/i,
   /\b(unconscious|not waking|fainting|seizure|heavy bleeding|severe allergic reaction|throat closing|overdose|poisoning)\b/i,
-  /\b(sudden severe headache|thoughts? of (suicide|killing myself)|want to (die|kill myself)|thinking about suicide|suicidal thoughts?|self[- ]harm)\b/i
+  /\b(sudden severe headache|worst headache|thunderclap headache|thoughts? of (suicide|killing myself)|want to (die|kill myself)|thinking about suicide|suicidal thoughts?|self[- ]harm)\b/i,
+  /\b(coughing (up )?(blood|bright red blood)|vomiting blood|blood in (my )?(stool|urine)|passing out|collapse(?:d)?|cardiac arrest)\b/i,
+  /\b(new weakness|cannot move|can't move|unable to move|paralysis|severe burn(?:s)?|serious head injury|head injury with confusion)\b/i,
+  /\b(severe abdominal pain|pregnancy.{0,25}(bleeding|severe pain)|bleeding (in )?(pregnancy|while pregnant)|anaphylaxis)\b/i,
+  /\b(pain (is|at) (10|ten) out of 10|10\/10 pain)\b/i
 ];
 
 export const TRIAGE_SAFETY_NOTE = "This automated guide uses simple symptom rules. It is not clinically validated, cannot diagnose or rule out serious illness, and may miss important symptoms. Do not rely on it for treatment decisions. If symptoms are severe, rapidly worsening, or worrying, contact a qualified healthcare professional or local emergency services.";
@@ -56,7 +60,7 @@ export function getGuidance(symptoms, duration, severity) {
     title: "Monitor how you’re feeling and consider a care professional",
     summary: "From what you’ve shared, this guide can’t identify a cause. If symptoms persist, get worse, worry you, or affect your daily activities, contact a clinic or healthcare professional.",
     actions: [
-      "Rest and drink fluids if you’re able; avoid starting new medicines or treatments without checking they’re appropriate for you.",
+      "Rest only if it is safe to do so and drink fluids if you can swallow normally. Avoid starting new medicines or treatments without checking they’re appropriate for you.",
       "Keep a note of your symptoms and any changes. Seek care sooner if you become significantly worse."
     ],
     tests: possibleTests

@@ -47,6 +47,8 @@ function showGuidance(guidance, savedRecordId = null) {
   const heading = document.createElement("div");
   const title = document.createElement("h3");
   title.textContent = guidance.title;
+  title.id = "guidance-title";
+  title.tabIndex = -1;
   const summary = document.createElement("p");
   summary.textContent = guidance.summary;
   heading.append(title, summary);
@@ -95,6 +97,7 @@ function showGuidance(guidance, savedRecordId = null) {
   results.append(header, columns, disclaimer, saveStatus, clearButton);
   results.hidden = false;
   results.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  title.focus({ preventScroll: true });
 }
 
 function setStorageError(message) {
@@ -116,10 +119,10 @@ function setStorageConsentCopy(storageMode) {
     heading.textContent = "Your check-in will be saved on this computer.";
     storageNotice.replaceChildren(
       heading,
-      document.createTextNode(" Your name, exact age, symptoms, and any optional gender identity or phone number you provide will be stored in a local SQLite database on this computer for 30 days. Anyone with the admin credentials can view them. This storage is not shared or suitable for a public website.")
+      document.createTextNode(" Your name, exact age, symptoms, and any optional gender identity you provide will be stored in a local SQLite database on this computer for 30 days. Anyone with the admin credentials can view them. Browser and server logs may contain request metadata, but symptom submissions are not sent to an external service.")
     );
     storageNotice.classList.add("secure-storage-notice");
-    consentCopy.textContent = "I consent to save my name, exact age, symptoms, and any optional gender identity or phone number I provide on this computer for 30 days. I understand that the local administrator can view the record and delete it sooner.";
+    consentCopy.textContent = "I consent to save my name, exact age, symptoms, and any optional gender identity I provide on this computer for 30 days. I understand that the local administrator can view the record and delete it sooner.";
     const submitButton = symptomForm.querySelector('button[type="submit"]');
     submitButton.textContent = "Save locally & get guidance →";
     if (privacyNote) privacyNote.textContent = "Stored on this computer after consent";
@@ -231,7 +234,6 @@ if (symptomForm) {
             preferredName: personalForm.elements.preferredName.value,
             age: Number(personalForm.elements.age.value),
             gender: personalForm.elements.gender.value,
-            phone: personalForm.elements.phone.value,
             symptoms,
             duration: durationInput.value,
             severity: severityInput.value

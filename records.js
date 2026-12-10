@@ -4,6 +4,7 @@ const passwordInput = document.querySelector("#local-records-password");
 const statusMessage = document.querySelector("#local-records-status");
 const recordsList = document.querySelector("#local-records-list");
 const signOutButton = document.querySelector("#local-records-sign-out");
+const deleteAllButton = document.querySelector("#local-records-delete-all");
 
 const durationLabels = {
   today: "Started today",
@@ -16,6 +17,7 @@ const durationLabels = {
 function setAuthenticated(authenticated) {
   loginForm.hidden = authenticated;
   signOutButton.hidden = !authenticated;
+  deleteAllButton.hidden = !authenticated;
 }
 
 function makeRecordCard(record) {
@@ -109,6 +111,23 @@ signOutButton.addEventListener("click", async () => {
     statusMessage.textContent = "Local records are locked.";
   } catch (error) {
     statusMessage.textContent = `Locking records failed. ${error.message}`;
+  }
+});
+
+deleteAllButton.addEventListener("click", async () => {
+  if (!window.confirm("Permanently delete every saved local check-in?")) return;
+  deleteAllButton.disabled = true;
+  statusMessage.textContent = "Deleting all local check-ins…";
+  try {
+    const response = await fetch("/api/local/intakes", { method: "DELETE" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error ?? "Could not delete local check-ins.");
+    recordsList.replaceChildren();
+    statusMessage.textContent = `Deleted ${result.count} local check-in${result.count === 1 ? "" : "s"}.`;
+  } catch (error) {
+    statusMessage.textContent = `Deleting all records failed. ${error.message}`;
+  } finally {
+    deleteAllButton.disabled = false;
   }
 });
 
