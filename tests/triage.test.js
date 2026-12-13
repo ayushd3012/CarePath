@@ -46,3 +46,15 @@ test("only suggests test discussions in clinician-guided language", () => {
   const guidance = getGuidance("fever and cough", "few-days", "mild");
   assert.ok(guidance.tests.some((item) => /clinician/i.test(item)));
 });
+
+test("includes medicine and allergy context without giving dosing advice", () => {
+  const guidance = getGuidance(
+    "mild headache",
+    "today",
+    "mild",
+    "Aspirin",
+    "Penicillin"
+  );
+  assert.ok(guidance.actions.every((item) => !/\b\d+\s*(mg|ml)\b/i.test(item)));
+  assert.ok(guidance.actions.some((item) => /medicine interactions|medicines and allergies/i.test(item)));
+});

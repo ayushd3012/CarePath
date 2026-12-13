@@ -53,6 +53,20 @@ test("stores optional gender identity and validates its length and type", () => 
   }
 });
 
+test("stores and validates current medicines and allergies", () => {
+  const store = createLocalStore(":memory:");
+  try {
+    store.save(validIntake({ medications: "Aspirin", allergies: "Penicillin" }));
+    const [record] = store.list();
+    assert.equal(record.medications, "Aspirin");
+    assert.equal(record.allergies, "Penicillin");
+    assert.throws(() => store.save(validIntake({ medications: "x".repeat(501) })), /500 characters or fewer/);
+    assert.throws(() => store.save(validIntake({ allergies: 12 })), /must be text/);
+  } finally {
+    store.close();
+  }
+});
+
 test("adds the optional gender column to an existing local database", () => {
   const directory = mkdtempSync(join(tmpdir(), "carepath-gender-migration-"));
   const databasePath = join(directory, "legacy.sqlite");

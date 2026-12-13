@@ -12,9 +12,12 @@ const emergencyPatterns = [
 
 export const TRIAGE_SAFETY_NOTE = "This automated guide uses simple symptom rules. It is not clinically validated, cannot diagnose or rule out serious illness, and may miss important symptoms. Do not rely on it for treatment decisions. If symptoms are severe, rapidly worsening, or worrying, contact a qualified healthcare professional or local emergency services.";
 
-export function getGuidance(symptoms, duration, severity) {
+export function getGuidance(symptoms, duration, severity, medications = "", allergies = "") {
   const isEmergency = emergencyPatterns.some((pattern) => pattern.test(symptoms));
   const needsPromptCare = severity === "severe" || duration === "longer";
+
+  const medicineContext = typeof medications === "string" && medications.trim();
+  const allergyContext = typeof allergies === "string" && allergies.trim();
 
   if (isEmergency) {
     return {
@@ -23,7 +26,10 @@ export function getGuidance(symptoms, duration, severity) {
       summary: "The symptoms you mentioned can sometimes be signs of a serious emergency. Call your local emergency number or go to the nearest emergency department now. Do not drive yourself if you feel faint or unsafe.",
       actions: [
         "Ask someone nearby to stay with you and help contact emergency services.",
-        "Tell the dispatcher or clinician exactly what you’re experiencing and when it started."
+        "Tell the dispatcher or clinician exactly what you’re experiencing and when it started.",
+        ...(medicineContext || allergyContext
+          ? ["Include any medicines you take and allergies you know about. Do not delay emergency care to organize this information."]
+          : [])
       ],
       tests: ["Don’t delay emergency care to arrange a test. A clinician will decide what assessment is needed."]
     };
@@ -36,7 +42,8 @@ export function getGuidance(symptoms, duration, severity) {
       summary: "Because this feels severe or has lasted more than a week, contact a healthcare professional today or as soon as you can. If it worsens quickly or you feel unsafe, seek urgent care.",
       actions: [
         "Write down when it started, what makes it better or worse, and any medicines you take.",
-        "If possible, ask someone you trust to help you arrange care."
+        "If possible, ask someone you trust to help you arrange care.",
+        "This guide cannot check medicine interactions or tell you to change doses. Share all medicines and allergies with a healthcare professional."
       ],
       tests: ["A clinician can decide whether an examination or tests are useful after hearing your symptoms. There isn’t enough information here to safely choose a test."]
     };
@@ -61,7 +68,8 @@ export function getGuidance(symptoms, duration, severity) {
     summary: "From what you’ve shared, this guide can’t identify a cause. If symptoms persist, get worse, worry you, or affect your daily activities, contact a clinic or healthcare professional.",
     actions: [
       "Rest only if it is safe to do so and drink fluids if you can swallow normally. Avoid starting new medicines or treatments without checking they’re appropriate for you.",
-      "Keep a note of your symptoms and any changes. Seek care sooner if you become significantly worse."
+      "Keep a note of your symptoms and any changes. Seek care sooner if you become significantly worse.",
+      "This guide cannot check medicine interactions or provide dosing advice. Share all medicines and allergies with a healthcare professional."
     ],
     tests: possibleTests
   };

@@ -9,6 +9,8 @@ const personalForm = document.querySelector("#personal-form");
 const symptomsInput = document.querySelector("#symptoms");
 const durationInput = document.querySelector("#duration");
 const severityInput = document.querySelector("#severity");
+const medicationsInput = document.querySelector("#medications");
+const allergiesInput = document.querySelector("#allergies");
 const results = document.querySelector("#results");
 const formError = document.querySelector("#form-error");
 const backToDetailsButton = document.querySelector("#back-to-details");
@@ -35,7 +37,7 @@ function makeList(items) {
   return list;
 }
 
-function showGuidance(guidance, savedRecordId = null) {
+function showGuidance(guidance, savedRecordId = null, carePlan = {}) {
   results.replaceChildren();
 
   const header = document.createElement("div");
@@ -68,6 +70,38 @@ function showGuidance(guidance, savedRecordId = null) {
   testsPanel.append(testsTitle, makeList(guidance.tests));
   columns.append(actionsPanel, testsPanel);
 
+  const carePlanPanel = document.createElement("div");
+  carePlanPanel.className = "care-plan-summary";
+  const carePlanTitle = document.createElement("h4");
+  carePlanTitle.textContent = "Your care-plan summary";
+  const details = document.createElement("dl");
+  const planFields = [
+    ["Symptoms", carePlan.symptoms],
+    ["Duration", carePlan.durationLabel],
+    ["Severity", carePlan.severityLabel],
+    ["Current medicines", carePlan.medications || "Not provided"],
+    ["Known allergies", carePlan.allergies || "Not provided"]
+  ];
+  for (const [label, value] of planFields) {
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const description = document.createElement("dd");
+    description.textContent = value;
+    details.append(term, description);
+  }
+  const questionsTitle = document.createElement("h5");
+  questionsTitle.textContent = "Questions for a healthcare professional";
+  carePlanPanel.append(
+    carePlanTitle,
+    details,
+    questionsTitle,
+    makeList([
+      "Could these symptoms have a serious or urgent cause?",
+      "Is an examination or test needed, and what are the next steps?",
+      "Do any medicines or allergies change the options to consider?"
+    ])
+  );
+
   const disclaimer = document.createElement("p");
   disclaimer.className = "result-disclaimer";
   disclaimer.textContent = TRIAGE_SAFETY_NOTE;
@@ -94,7 +128,12 @@ function showGuidance(guidance, savedRecordId = null) {
   clearButton.type = "button";
   clearButton.dataset.action = "clear-check-in";
   clearButton.textContent = "Clear form entries";
-  results.append(header, columns, disclaimer, saveStatus, clearButton);
+  const printButton = document.createElement("button");
+  printButton.className = "primary-button care-plan-print no-print";
+  printButton.type = "button";
+  printButton.textContent = "Print / save care plan";
+  printButton.addEventListener("click", () => window.print());
+  results.append(header, columns, carePlanPanel, disclaimer, saveStatus, printButton, clearButton);
   results.hidden = false;
   results.scrollIntoView({ behavior: "smooth", block: "nearest" });
   title.focus({ preventScroll: true });
@@ -119,10 +158,10 @@ function setStorageConsentCopy(storageMode) {
     heading.textContent = "Your check-in will be saved on this computer.";
     storageNotice.replaceChildren(
       heading,
-      document.createTextNode(" Your name, exact age, symptoms, and any optional gender identity you provide will be stored in a local SQLite database on this computer for 30 days. Anyone with the admin credentials can view them. Browser and server logs may contain request metadata, but symptom submissions are not sent to an external service.")
+      document.createTextNode(" Your name, exact age, symptoms, medicines, allergies, and any optional gender identity you provide will be stored in a local SQLite database on this computer for 30 days. Anyone with the admin credentials can view them. Browser and server logs may contain request metadata, but submissions are not sent to an external service.")
     );
     storageNotice.classList.add("secure-storage-notice");
-    consentCopy.textContent = "I consent to save my name, exact age, symptoms, and any optional gender identity I provide on this computer for 30 days. I understand that the local administrator can view the record and delete it sooner.";
+    consentCopy.textContent = "I consent to save my name, exact age, symptoms, medicines, allergies, and any optional gender identity I provide on this computer for 30 days. I understand that the local administrator can view the record and delete it sooner.";
     const submitButton = symptomForm.querySelector('button[type="submit"]');
     submitButton.textContent = "Save locally & get guidance →";
     if (privacyNote) privacyNote.textContent = "Stored on this computer after consent";
@@ -216,7 +255,28 @@ if (symptomForm) {
       return;
     }
     formError.hidden = true;
-    const guidance = getGuidance(symptoms, durationInput.value, severityInput.value);
+    const medications = medicationsInput?.value.trim() ?? "";
+    const allergies = allergiesInput?.value.trim() ?? "";
+    const durationLabels = {
+      today: "Started today",
+      "few-days": "A few days",
+      week: "About a week",
+      longer: "More than a week",
+      unsure: "Not sure"
+    };
+    const severityLabels = {
+      mild: "Mild — manageable",
+      moderate: "Moderate — affecting my day",
+      severe: "Severe — hard to manage"
+    };
+    const carePlan = {
+      symptoms,
+      durationLabel: durationLabels[durationInput.value],
+      severityLabel: severityLabels[severityInput.value],
+      medications,
+      allergies
+    };
+    const guidance = getGuidance(symptoms, durationInput.value, severityInput.value, medications, allergies);
     if (localStorageReady && !demoMode) {
       if (!privacyAcknowledgement.checked) {
         setStorageError("Your local storage consent is required before saving this check-in.");
@@ -234,6 +294,8 @@ if (symptomForm) {
             preferredName: personalForm.elements.preferredName.value,
             age: Number(personalForm.elements.age.value),
             gender: personalForm.elements.gender.value,
+            medications,
+            allergies,
             symptoms,
             duration: durationInput.value,
             severity: severityInput.value
@@ -241,7 +303,7 @@ if (symptomForm) {
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "The local database rejected the check-in.");
-        showGuidance(guidance, result.id);
+        showGuidance(guidance, result.id, carePlan);
       } catch (error) {
         setStorageError(`Saving locally failed. ${error.message}`);
       } finally {
@@ -249,7 +311,7 @@ if (symptomForm) {
       }
       return;
     }
-    showGuidance(guidance);
+    showGuidance(guidance, null, carePlan);
   });
 
   symptomsInput.addEventListener("input", () => {

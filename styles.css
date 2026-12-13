@@ -257,6 +257,15 @@ textarea:focus, select:focus, input:focus { border-color: #6ea489; box-shadow: 0
 .result-panel h4 { margin: 0 0 8px; font-size: 11px; }
 .result-panel ul { margin: 0; padding-left: 17px; color: #67776f; font-size: 11px; line-height: 1.65; }
 .result-disclaimer { margin: 13px 0 0; color: #87938d; font-size: 9px; line-height: 1.6; }
+.care-plan-summary { margin-top: 17px; padding: 15px; border: 1px solid #e8eee9; border-radius: 8px; background: #fff; }
+.care-plan-summary h4, .care-plan-summary h5 { margin: 0 0 8px; }
+.care-plan-summary dl { display: grid; grid-template-columns: minmax(120px, 180px) 1fr; gap: 6px 12px; margin: 0 0 14px; }
+.care-plan-summary dt { color: #52645a; font-size: 10px; font-weight: 700; }
+.care-plan-summary dd { margin: 0; color: #67776f; font-size: 10px; overflow-wrap: anywhere; }
+.care-plan-summary ul { margin: 0; padding-left: 17px; color: #67776f; font-size: 11px; line-height: 1.65; }
+.care-plan-print { margin-top: 13px; }
+.medication-row { margin-top: 14px; }
+.medication-row textarea { width: 100%; resize: vertical; padding: 8px 10px; border: 1px solid #dfe7e1; border-radius: 7px; color: var(--ink); font-size: 11px; }
 
 .find-section { display: flex; justify-content: center; gap: 100px; align-items: center; padding: 66px 32px 70px; background: var(--paper); }
 .find-copy { width: 405px; }
@@ -358,5 +367,16 @@ footer { min-height: 74px; display: flex; align-items: center; justify-content: 
   .find-section { display: flex; flex-direction: column; align-items: stretch; gap: 24px; padding: 48px 19px; }.find-copy { width: 100%; }.find-copy h2 { font-size: 33px; }.map-art { width: 100%; height: 290px; }.pin-one { left: 19%; }.pin-two { left: 72%; }.pin-three { left: 29%; }
   .bottom-note { align-items: flex-start; flex-wrap: wrap; margin: 28px 16px; padding: 16px; gap: 11px; }.bottom-note > div:nth-child(2) { flex: 1; }.bottom-note > a { margin: 0 0 0 47px; }
   footer { flex-wrap: wrap; justify-content: flex-start; padding: 17px 19px; gap: 12px 20px; }footer > span { order: 3; flex-basis: 100%; }
+}
+
+@media print {
+  body > *:not(.tool-page) { display: none !important; }
+  .tool-page > *:not(.tool-next) { display: none !important; }
+  .tool-page { padding: 0; }
+  .tool-page .checker-section { display: block; max-width: none; padding: 0; margin: 0; }
+  .tool-page .checker-layout { display: none; }
+  .tool-page .results { display: block !important; margin: 0; border: 0; background: #fff; }
+  .no-print, .clear-button, .saved-confirmation, .prototype-confirmation { display: none !important; }
+  .care-plan-summary, .result-panel { break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }

@@ -28,6 +28,8 @@ function makeRecordCard(record) {
   title.textContent = `${record.preferredName} · ${Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString()}`;
   const details = document.createElement("p");
   details.textContent = `Age: ${record.age}${record.gender ? ` · Gender identity: ${record.gender}` : ""}${record.phone ? ` · Phone: ${record.phone}` : ""}`;
+  const medicationDetails = document.createElement("p");
+  medicationDetails.textContent = `Current medicines: ${record.medications || "Not provided"} · Allergies: ${record.allergies || "Not provided"}`;
   const symptoms = document.createElement("p");
   symptoms.textContent = record.symptoms;
   const summary = document.createElement("p");
@@ -50,7 +52,7 @@ function makeRecordCard(record) {
       deleteButton.disabled = false;
     }
   });
-  card.append(title, details, symptoms, summary, deleteButton);
+  card.append(title, details, medicationDetails, symptoms, summary, deleteButton);
   return card;
 }
 

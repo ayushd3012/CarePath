@@ -22,6 +22,8 @@ test("symptom guide supports demo mode, guidance, and clearing entries", async (
     await page.locator("#continue-to-symptoms").click();
 
     await page.locator("#symptoms").fill("I have a mild fever and cough");
+    await page.locator("#medications").fill("Aspirin");
+    await page.locator("#allergies").fill("Penicillin");
     await page.locator("#symptom-form button[type='submit']").click();
 
     await assert.doesNotReject(async () => {
@@ -29,6 +31,10 @@ test("symptom guide supports demo mode, guidance, and clearing entries", async (
     });
     assert.match(await page.locator("#results").innerText(), /Monitor how you.re feeling/i);
     assert.match(await page.locator("#results").innerText(), /not clinically validated/i);
+    assert.match(await page.locator("#results").innerText(), /Aspirin/);
+    assert.match(await page.locator("#results").innerText(), /Penicillin/);
+    assert.match(await page.locator("#results").innerText(), /Questions for a healthcare professional/);
+    assert.equal(await page.locator("#results .care-plan-print").isVisible(), true);
 
     await page.locator("[data-action='clear-check-in']").click();
     await assert.doesNotReject(async () => {
