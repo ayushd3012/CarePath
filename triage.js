@@ -12,14 +12,17 @@ const emergencyPatterns = [
 
 export const TRIAGE_SAFETY_NOTE = "This automated guide uses simple symptom rules. It is not clinically validated, cannot diagnose or rule out serious illness, and may miss important symptoms. Do not rely on it for treatment decisions. If symptoms are severe, rapidly worsening, or worrying, contact a qualified healthcare professional or local emergency services.";
 
-export function getGuidance(symptoms, duration, severity, medications = "", allergies = "") {
+export function getGuidance(symptoms, duration, severity, medications = "", allergies = "", emergencyScreen = {}) {
   const isEmergency = emergencyPatterns.some((pattern) => pattern.test(symptoms));
+  const emergencyScreenSelected = emergencyScreen && typeof emergencyScreen === "object"
+    && Object.values(emergencyScreen).some(Boolean);
+  const needsEmergencyCare = isEmergency || emergencyScreenSelected;
   const needsPromptCare = severity === "severe" || duration === "longer";
 
   const medicineContext = typeof medications === "string" && medications.trim();
   const allergyContext = typeof allergies === "string" && allergies.trim();
 
-  if (isEmergency) {
+  if (needsEmergencyCare) {
     return {
       level: "urgent",
       title: "Please seek emergency help now",

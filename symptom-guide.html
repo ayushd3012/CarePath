@@ -57,6 +57,15 @@
                 <div class="select-field"><label class="field-label" for="medications">Current medicines <span class="optional-label">Optional</span></label><textarea id="medications" name="medications" rows="2" maxlength="500" placeholder="Names or types, without doses"></textarea><span class="field-hint">Do not enter doses or ask for dosing advice.</span></div>
                 <div class="select-field"><label class="field-label" for="allergies">Known allergies <span class="optional-label">Optional</span></label><textarea id="allergies" name="allergies" rows="2" maxlength="500" placeholder="Medicines, foods, or other allergies"></textarea></div>
               </div>
+              <fieldset class="emergency-screen" id="emergency-screen">
+                <legend>Emergency check — are any of these happening now?</legend>
+                <label><input type="checkbox" name="emergency-breathing"> Severe trouble breathing or blue lips</label>
+                <label><input type="checkbox" name="emergency-bleeding"> Heavy or uncontrolled bleeding</label>
+                <label><input type="checkbox" name="emergency-pregnancy"> Pregnancy with severe pain or bleeding</label>
+                <label><input type="checkbox" name="emergency-vulnerable"> An infant or older adult is unusually hard to wake or is worsening rapidly</label>
+                <label><input type="checkbox" name="emergency-neurologic"> Sudden weakness, facial drooping, confusion, or slurred speech</label>
+                <label><input type="checkbox" name="emergency-now" id="emergency-now"> Any of the above, or another emergency, is happening right now</label>
+              </fieldset>
               <div class="form-actions"><button class="primary-button" type="submit">Get guidance <span aria-hidden="true">→</span></button><span class="privacy-note"><span aria-hidden="true">◉</span> Not stored or sent anywhere</span></div>
               <p class="form-error" id="form-error" role="alert" hidden>Please describe at least one symptom so I can offer general guidance.</p>
             </form>

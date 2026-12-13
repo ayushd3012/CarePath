@@ -58,3 +58,11 @@ test("includes medicine and allergy context without giving dosing advice", () =>
   assert.ok(guidance.actions.every((item) => !/\b\d+\s*(mg|ml)\b/i.test(item)));
   assert.ok(guidance.actions.some((item) => /medicine interactions|medicines and allergies/i.test(item)));
 });
+
+test("treats affirmative structured emergency answers as urgent", () => {
+  const guidance = getGuidance("mild headache", "today", "mild", "", "", {
+    breathing: true,
+    neurologic: false
+  });
+  assert.equal(guidance.level, "urgent");
+});

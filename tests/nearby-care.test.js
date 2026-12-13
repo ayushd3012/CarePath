@@ -4,6 +4,8 @@ import {
   classifyFacility,
   distanceInMeters,
   normalizeNearbyFacilities,
+  is24HourFacility,
+  isFacilityOpen,
   SEARCH_RADIUS_METERS
 } from "../nearby-care.js";
 
@@ -75,4 +77,32 @@ test("includes available provider details and rejects unsafe website protocols",
   assert.equal(facilities.clinics[0].openingHours, "Mo-Fr 09:00-17:00");
   assert.equal(facilities.clinics[0].website, "https://www.example.org/");
   assert.equal(facilities.labs[0].website, "");
+});
+
+test("adds 24-hour, open-now, emergency, specialty, and verification metadata", () => {
+  const now = new Date("2026-12-13T10:30:00.000Z");
+  const facilities = normalizeNearbyFacilities([
+    {
+      type: "node",
+      id: 10,
+      lat: origin.latitude,
+      lon: origin.longitude,
+      timestamp: "2026-12-10T08:00:00Z",
+      tags: {
+        amenity: "hospital",
+        name: "Emergency Hospital",
+        emergency: "yes",
+        opening_hours: "24/7",
+        "healthcare:speciality": "cardiology;pediatrics",
+        check_date: "2026-12-12"
+      }
+    }
+  ], origin);
+
+  const [facility] = facilities.hospitals;
+  assert.equal(is24HourFacility(facility.openingHours), true);
+  assert.equal(isFacilityOpen(facility.openingHours, now), true);
+  assert.equal(facility.isEmergency, true);
+  assert.deepEqual(facility.specialties, ["cardiology", "pediatrics"]);
+  assert.match(facility.verifiedAt, /^2026-12-12/);
 });

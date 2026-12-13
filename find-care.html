@@ -38,6 +38,14 @@
               <button type="button" class="nearby-filter" data-category="clinics" aria-pressed="false">Clinics</button>
               <button type="button" class="nearby-filter" data-category="labs" aria-pressed="false">Diagnostic labs</button>
             </div>
+            <div class="nearby-service-filters" aria-label="Additional facility filters">
+              <button type="button" class="nearby-service-filter" data-service="open" aria-pressed="false">Open now</button>
+              <button type="button" class="nearby-service-filter" data-service="24hours" aria-pressed="false">24-hour</button>
+              <button type="button" class="nearby-service-filter" data-service="emergency" aria-pressed="false">Emergency</button>
+              <button type="button" class="nearby-service-filter" data-service="diagnostics" aria-pressed="false">Diagnostics</button>
+              <label for="specialty-filter" class="visually-hidden">Specialty</label>
+              <select id="specialty-filter"><option value="">All specialties</option><option value="cardiology">Cardiology</option><option value="pediatrics">Pediatrics</option><option value="gynecology">Gynecology</option><option value="neurology">Neurology</option><option value="orthopaedics">Orthopaedics</option><option value="oncology">Oncology</option></select>
+            </div>
             <div class="nearby-map-container" id="nearby-map-container" hidden>
               <iframe id="nearby-map" title="OpenStreetMap showing the nearby care search area" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
               <p>Map centered on the search point. The 4 km radius is applied to the list below.</p>

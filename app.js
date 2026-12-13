@@ -80,7 +80,8 @@ function showGuidance(guidance, savedRecordId = null, carePlan = {}) {
     ["Duration", carePlan.durationLabel],
     ["Severity", carePlan.severityLabel],
     ["Current medicines", carePlan.medications || "Not provided"],
-    ["Known allergies", carePlan.allergies || "Not provided"]
+    ["Known allergies", carePlan.allergies || "Not provided"],
+    ["Emergency screen", carePlan.emergencyScreen || "No emergency signs selected"]
   ];
   for (const [label, value] of planFields) {
     const term = document.createElement("dt");
@@ -274,9 +275,24 @@ if (symptomForm) {
       durationLabel: durationLabels[durationInput.value],
       severityLabel: severityLabels[severityInput.value],
       medications,
-      allergies
+      allergies,
+      emergencyScreen: "No emergency signs selected"
     };
-    const guidance = getGuidance(symptoms, durationInput.value, severityInput.value, medications, allergies);
+    const emergencyScreen = {
+      breathing: personalForm.ownerDocument.querySelector('[name="emergency-breathing"]')?.checked || false,
+      bleeding: personalForm.ownerDocument.querySelector('[name="emergency-bleeding"]')?.checked || false,
+      pregnancy: personalForm.ownerDocument.querySelector('[name="emergency-pregnancy"]')?.checked || false,
+      vulnerable: personalForm.ownerDocument.querySelector('[name="emergency-vulnerable"]')?.checked || false,
+      neurologic: personalForm.ownerDocument.querySelector('[name="emergency-neurologic"]')?.checked || false,
+      now: personalForm.ownerDocument.querySelector('[name="emergency-now"]')?.checked || false
+    };
+    const selectedEmergencySigns = Object.entries(emergencyScreen)
+      .filter(([, selected]) => selected)
+      .map(([name]) => name);
+    if (selectedEmergencySigns.length) {
+      carePlan.emergencyScreen = `Selected: ${selectedEmergencySigns.join(", ")}`;
+    }
+    const guidance = getGuidance(symptoms, durationInput.value, severityInput.value, medications, allergies, emergencyScreen);
     if (localStorageReady && !demoMode) {
       if (!privacyAcknowledgement.checked) {
         setStorageError("Your local storage consent is required before saving this check-in.");
@@ -349,6 +365,8 @@ const nearbyResultsList = document.querySelector("#nearby-results-list");
 const nearbyMapContainer = document.querySelector("#nearby-map-container");
 const nearbyMap = document.querySelector("#nearby-map");
 const nearbyFilterButtons = document.querySelectorAll(".nearby-filter");
+const nearbyServiceButtons = document.querySelectorAll(".nearby-service-filter");
+const specialtyFilter = document.querySelector("#specialty-filter");
 if (locationInput && locationStatus && useLocationButton && locationSearchForm && nearbyResultsList && nearbyMapContainer && nearbyMap) {
   const geocodeCache = new Map();
   const nearbyCache = new Map();
@@ -445,6 +463,16 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
     return link;
   }
 
+  function facilityDirectionsLink(facility) {
+    const link = document.createElement("a");
+    link.className = "nearby-map-link";
+    link.href = `https://www.google.com/maps/dir/?api=1&destination=${facility.latitude},${facility.longitude}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Directions ↗";
+    return link;
+  }
+
   function formatDistance(meters) {
     return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
   }
@@ -524,6 +552,38 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
             hours.textContent = `Hours: ${facility.openingHours}`;
             details.append(hours);
           }
+          if (facility.is24Hours) {
+            const hours = document.createElement("p");
+            hours.textContent = "24-hour service";
+            details.append(hours);
+          } else if (facility.isOpenNow === true) {
+            const hours = document.createElement("p");
+            hours.textContent = "Open now";
+            details.append(hours);
+          } else if (facility.isOpenNow === false) {
+            const hours = document.createElement("p");
+            hours.textContent = "Currently closed";
+            details.append(hours);
+          }
+          if (facility.isEmergency) {
+            const emergency = document.createElement("p");
+            emergency.textContent = "Emergency service listed";
+            details.append(emergency);
+          }
+          if (facility.specialties.length) {
+            const specialties = document.createElement("p");
+            specialties.textContent = `Specialties: ${facility.specialties.join(", ")}`;
+            details.append(specialties);
+          }
+          if (facility.verifiedAt) {
+            const verified = document.createElement("p");
+            verified.textContent = `Last verified: ${new Date(facility.verifiedAt).toLocaleDateString()}`;
+            details.append(verified);
+          } else {
+            const verified = document.createElement("p");
+            verified.textContent = "Last verified: Not available";
+            details.append(verified);
+          }
           if (facility.website) {
             const website = document.createElement("a");
             website.href = facility.website;
@@ -536,7 +596,10 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
           distance.className = "nearby-distance";
           distance.textContent = formatDistance(facility.distanceMeters);
           details.append(name, address);
-          card.append(details, distance, facilityLink(facility));
+          const actions = document.createElement("div");
+          actions.className = "nearby-facility-actions";
+          actions.append(facilityLink(facility), facilityDirectionsLink(facility));
+          card.append(details, distance, actions);
           list.append(card);
         }
         section.append(list);
@@ -559,13 +622,60 @@ if (locationInput && locationStatus && useLocationButton && locationSearchForm &
     }
   }
 
-  for (const button of nearbyFilterButtons) {
-    button.addEventListener("click", () => setNearbyCategoryFilter(button.dataset.category));
+  let activeServiceFilter = "";
+
+  function applyNearbyServiceFilters() {
+    const specialty = specialtyFilter?.value.trim().toLower();
+    for (const card of nearbyResultsList.querySelectorAll(".nearby-facility")) {
+      const category = card.closest(".nearby-category");
+      if (!category) continue;
+      const categoryName = category.dataset.category;
+      let show = category.hidden === false;
+      const activeCategory = [...nearbyFilterButtons].find((button) => button.classList.contains("is-active"))?.dataset.category ?? "all";
+      show = activeCategory === "all" || activeCategory === categoryName;
+
+      const facilityName = card.querySelector("h5")?.textContent ?? "";
+      const cardText = card.textContent.toLowerCase();
+      if (activeServiceFilter === "open" && !cardText.includes("open now")) show = false;
+      if (activeServiceFilter === "24hours" && !cardText.includes("24-hour service")) show = false;
+      if (activeServiceFilter === "emergency" && !cardText.includes("emergency service listed")) show = false;
+      if (activeServiceFilter === "diagnostics" && categoryName !== "labs") show = false;
+      if (specialty && !cardText.includes(specialty)) show = false;
+      card.hidden = !show;
+    }
   }
+
+  for (const button of nearbyFilterButtons) {
+    button.addEventListener("click", () => {
+      setNearbyCategoryFilter(button.dataset.category);
+      applyNearbyServiceFilters();
+    });
+  }
+
+  for (const button of nearbyServiceButtons) {
+    button.addEventListener("click", () => {
+      const selected = activeServiceFilter !== button.dataset.service;
+      activeServiceFilter = selected ? button.dataset.service : "";
+      for (const serviceButton of nearbyServiceButtons) {
+        const isActive = serviceButton.dataset.service === activeServiceFilter;
+        serviceButton.classList.toggle("is-active", isActive);
+        serviceButton.setAttribute("aria-pressed", String(isActive));
+      }
+      applyNearbyServiceFilters();
+    });
+  }
+
+  specialtyFilter?.addEventListener("change", applyNearbyServiceFilters);
 
   async function searchNearby(origin, label) {
     nearbyResults.hidden = true;
     nearbyResultsList.replaceChildren();
+    activeServiceFilter = "";
+    for (const button of nearbyServiceButtons) {
+      button.classList.remove("is-active");
+      button.setAttribute("aria-pressed", "false");
+    }
+    if (specialtyFilter) specialtyFilter.value = "";
     setNearbyCategoryFilter("all");
     showNearbyMap(origin);
     locationStatus.textContent = `Searching for mapped care within 4 km of ${label}…`;

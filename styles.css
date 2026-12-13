@@ -266,6 +266,10 @@ textarea:focus, select:focus, input:focus { border-color: #6ea489; box-shadow: 0
 .care-plan-print { margin-top: 13px; }
 .medication-row { margin-top: 14px; }
 .medication-row textarea { width: 100%; resize: vertical; padding: 8px 10px; border: 1px solid #dfe7e1; border-radius: 7px; color: var(--ink); font-size: 11px; }
+.emergency-screen { display: grid; gap: 7px; margin-top: 16px; padding: 12px; border: 1px solid #f0dfda; border-radius: 8px; background: #fffaf8; }
+.emergency-screen legend { padding: 0 5px; color: #70463b; font-size: 11px; font-weight: 700; }
+.emergency-screen label { display: flex; align-items: flex-start; gap: 8px; color: #715f59; font-size: 10px; line-height: 1.45; }
+.emergency-screen input { margin-top: 1px; accent-color: #a64c3c; }
 
 .find-section { display: flex; justify-content: center; gap: 100px; align-items: center; padding: 66px 32px 70px; background: var(--paper); }
 .find-copy { width: 405px; }
@@ -286,6 +290,10 @@ textarea:focus, select:focus, input:focus { border-color: #6ea489; box-shadow: 0
 .nearby-results-heading h3 { margin: 0; font-size: 14px; }
 .nearby-results-heading > span { color: #718078; font-size: 10px; white-space: nowrap; }
 .nearby-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.nearby-service-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.nearby-service-filter { min-height: 30px; padding: 0 10px; border: 1px solid #dfe7e1; border-radius: 999px; color: #52645a; background: #fff; font-size: 9px; font-weight: 600; cursor: pointer; }
+.nearby-service-filter.is-active { color: #fff; background: var(--green); border-color: var(--green); }
+.nearby-service-filters select { min-height: 30px; max-width: 150px; padding: 0 8px; border: 1px solid #dfe7e1; border-radius: 7px; background: #fff; color: #52645a; font-size: 9px; }
 .nearby-filter { min-height: 30px; padding: 0 10px; border: 1px solid #dfe7e1; border-radius: 999px; color: #52645a; background: #fff; font-size: 9px; font-weight: 600; cursor: pointer; }
 .nearby-filter:hover, .nearby-filter.is-active { color: #fff; background: var(--green); border-color: var(--green); }
 .nearby-map-container { margin-bottom: 16px; overflow: hidden; border: 1px solid #e5ebe6; border-radius: 8px; background: #fff; }
@@ -303,6 +311,7 @@ textarea:focus, select:focus, input:focus { border-color: #6ea489; box-shadow: 0
 .nearby-facility p, .nearby-empty { margin: 4px 0 0; color: #7b8981; font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
 .nearby-distance { color: #526b5b; font-size: 9px; white-space: nowrap; }
 .nearby-map-link { color: var(--green); font-size: 9px; font-weight: 700; white-space: nowrap; }
+.nearby-facility-actions { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
 .map-disclaimer { margin: 12px 0 0 !important; font-size: 9px !important; }
 .google-maps-attribution { color: #5e5e5e; font-family: Roboto, Arial, sans-serif; font-size: 12px; font-weight: 400; letter-spacing: normal; white-space: nowrap; }
 .map-art { position: relative; width: 405px; height: 360px; overflow: hidden; border: 7px solid #fff; border-radius: 17px; background: #f0f3eb; box-shadow: 0 12px 32px #263e3212; }
